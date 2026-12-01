@@ -28,8 +28,23 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from eval.metrics import wilson_ci  # noqa: E402
 
 
+def _read_csv_with_fallback(path: Path) -> list[dict]:
+    last_error: Exception | None = None
+    for encoding in ("utf-8-sig", "gb18030", "gbk"):
+        try:
+            with path.open(encoding=encoding, newline="") as fh:
+                return list(csv.DictReader(fh))
+        except UnicodeDecodeError as exc:
+            last_error = exc
+    raise last_error  # type: ignore[misc]
+
+
 def read_csv(path: Path) -> list[dict]:
-    """Read a CSV, or the last (data) sheet of an XLSX review workbook."""
+    """Read a CSV, or the last (data) sheet of an XLSX review workbook.
+
+    The manually edited workbook may be saved as XLSX with Chinese headers or
+    exported as a GBK CSV; both are normalized to the internal schema.
+    """
     if path.suffix.lower() == ".xlsx":
         from openpyxl import load_workbook
 
@@ -37,12 +52,21 @@ def read_csv(path: Path) -> list[dict]:
         ws = wb[wb.sheetnames[-1]]
         iterator = ws.iter_rows(values_only=True)
         headers = ["" if h is None else str(h) for h in next(iterator)]
-        return [
-            {h: ("" if v is None else str(v)) for h, v in zip(headers, row)}
-            for row in iterator
-        ]
-    with path.open(encoding="utf-8-sig", newline="") as fh:
-        return list(csv.DictReader(fh))
+        mapping = {
+            "场景": "scene", "agent结果": "agent_res",
+            "agent置信度": "agent_conf", "probe_P涉诈": "probe_p",
+            "来源文件": "source_file", "source_date": "source_date",
+            "callid": "id", "内容": "内容",
+        }
+        out = []
+        for row in iterator:
+            raw = {h: ("" if v is None else str(v)) for h, v in zip(headers, row)}
+            rec = {mapping.get(k, k): v for k, v in raw.items()}
+            if "subtype" not in rec:
+                rec["subtype"] = ""
+            out.append(rec)
+        return out
+    return _read_csv_with_fallback(path)
 
 
 def verdict(row: dict) -> int | None:
@@ -55,6 +79,9 @@ def verdict(row: dict) -> int | None:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--sample", default="runs/external_cq/review_sample.csv")
+    ap.add_argument("--overrides", default=None,
+                    help="optional CSV with id/proposed_is_fraud/proposed_scene/"
+                         "proposed_subtype/rationale; supersedes the manual verdict")
     ap.add_argument("--plan", default="runs/external_cq/sampling_plan.csv")
     ap.add_argument("--confirmed", default="runs/external_cq/confirmed_positive.csv")
     ap.add_argument("--out-dir", default="runs/external_cq")
@@ -66,6 +93,28 @@ def main() -> int:
     sample = read_csv(Path(args.sample))
     plan = read_csv(Path(args.plan))
     confirmed = read_csv(Path(args.confirmed))
+
+    overrides = {}
+    if args.overrides:
+        overrides = {r["id"]: r for r in read_csv(Path(args.overrides))}
+        applied = 0
+        for r in sample:
+            ov = overrides.get(r["id"])
+            if not ov:
+                continue
+            r["复核_is_fraud"] = str(ov["proposed_is_fraud"])
+            r["复核_scene"] = ov["proposed_scene"]
+            r["复核_subtype"] = ov["proposed_subtype"]
+            note = (r.get("复核依据") or "").strip()
+            extra = (ov.get("rationale") or "").strip()
+            r["复核依据"] = " | ".join(x for x in (note, f"规则复核: {extra}" if extra else "") if x)
+            r["_override_source"] = (
+                ov.get("label_source")
+                or ("rule_recheck_loan" if str(ov["proposed_is_fraud"]) == "1"
+                    else "rule_recheck_normal")
+            )
+            applied += 1
+        print(f"overrides applied: {applied}/{len(overrides)}")
 
     reviewed = [r for r in sample if verdict(r) is not None]
     print(f"sample rows: {len(sample)}, reviewed: {len(reviewed)}")
@@ -128,7 +177,7 @@ def main() -> int:
                 "agent_conf": r["agent_conf"], "probe_p": r["probe_p"],
                 "is_fraud": 1, "is_violation": 1, "risk_level": "高风险",
                 "scene_category": scene, "scene_subtype": subtype,
-                "label_source": "sample_review",
+                "label_source": r.get("_override_source") or "sample_review",
             })
         else:
             normal = scene in ("正常", "合规", "")
@@ -140,7 +189,7 @@ def main() -> int:
                 "risk_level": "合规" if normal else "",
                 "scene_category": scene or "正常",
                 "scene_subtype": subtype,
-                "label_source": "sample_review_negative",
+                "label_source": r.get("_override_source") or "sample_review_negative",
             })
     auto_adopted = 0
     for r in plan:

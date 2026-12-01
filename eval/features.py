@@ -43,7 +43,8 @@ def main() -> int:
     ap.add_argument("--goldens", default="eval/goldens.jsonl")
     ap.add_argument("--out", default="runs/m0.5/features_binary.npz")
     ap.add_argument("--model", default="Qwen/Qwen3.5-4B")
-    ap.add_argument("--task", choices=["binary", "category", "v2"], default="binary")
+    ap.add_argument("--task", choices=["binary", "category", "v2", "highrisk"],
+                    default="binary")
     ap.add_argument("--layers", default="8,16,24,32",
                     help="hidden-state indices; 32 = after final norm for this model")
     ap.add_argument("--device", default="cuda")
@@ -63,6 +64,11 @@ def main() -> int:
         from eval.task_v2 import QUESTION as V2_QUESTION
         from eval.task_v2 import SYSTEM as V2_SYSTEM
         question, options, system = V2_QUESTION, V2_OPTIONS, V2_SYSTEM
+    elif args.task == "highrisk":
+        from eval.task_highrisk import OPTIONS as HR_OPTIONS
+        from eval.task_highrisk import QUESTION as HR_QUESTION
+        from eval.task_highrisk import SYSTEM as HR_SYSTEM
+        question, options, system = HR_QUESTION, HR_OPTIONS, HR_SYSTEM
     else:
         question, options, system = QUESTION, OPTIONS, SYSTEM
     if args.limit:

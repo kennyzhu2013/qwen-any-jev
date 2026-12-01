@@ -1,0 +1,125 @@
+{
+  "rows": 35427,
+  "split": {
+    "cal": 29587,
+    "dev": 2548,
+    "external": 2088,
+    "gate": 1204
+  },
+  "cohort": {
+    "human_hq_match_1015-1102": 9064,
+    "human_hq_match_1030-1102_normal": 8266,
+    "agent_1022": 6291,
+    "human_hq_match_1103-1113": 3432,
+    "human_highrisk_1101_1116": 3333,
+    "human_hq_match_1115-1125": 2013,
+    "human_cq_normal": 1581,
+    "human_0729": 1447
+  },
+  "risk_level": {
+    "合规": 16382,
+    "低风险": 14163,
+    "高风险": 4775,
+    "中风险": 107
+  },
+  "is_fraud": {
+    "0": 31861,
+    "1": 3566
+  },
+  "is_violation": {
+    "1": 19045,
+    "0": 16382
+  },
+  "label": {
+    "非高风险": 30652,
+    "高风险": 4775
+  },
+  "by_split": {
+    "cal": {
+      "n": 29587,
+      "highrisk": 3329,
+      "fraud_42": 2464,
+      "highrisk_41": 865,
+      "nonhigh": 26258,
+      "date_min": "20260729",
+      "date_max": "20261107",
+      "cohort": {
+        "human_hq_match_1015-1102": 9064,
+        "human_hq_match_1030-1102_normal": 8266,
+        "agent_1022": 6291,
+        "human_highrisk_1101_1116": 1935,
+        "human_cq_normal": 1581,
+        "human_0729": 1447,
+        "human_hq_match_1103-1113": 1003
+      }
+    },
+    "dev": {
+      "n": 2548,
+      "highrisk": 855,
+      "fraud_42": 662,
+      "highrisk_41": 193,
+      "nonhigh": 1693,
+      "date_min": "20261108",
+      "date_max": "20261111",
+      "cohort": {
+        "human_hq_match_1103-1113": 1714,
+        "human_highrisk_1101_1116": 834
+      }
+    },
+    "gate": {
+      "n": 1204,
+      "highrisk": 498,
+      "fraud_42": 371,
+      "highrisk_41": 127,
+      "nonhigh": 706,
+      "date_min": "20261112",
+      "date_max": "20261114",
+      "cohort": {
+        "human_hq_match_1103-1113": 715,
+        "human_highrisk_1101_1116": 489
+      }
+    },
+    "external": {
+      "n": 2088,
+      "highrisk": 93,
+      "fraud_42": 69,
+      "highrisk_41": 24,
+      "nonhigh": 1995,
+      "date_min": "20261115",
+      "date_max": "20261125",
+      "cohort": {
+        "human_hq_match_1115-1125": 2013,
+        "human_highrisk_1101_1116": 75
+      }
+    }
+  },
+  "dedupe": {
+    "raw_rows": 39286,
+    "unique_id_rows": 35523,
+    "duplicate_id_rows": 3763,
+    "unique_content_rows": 35485,
+    "duplicate_content_rows": 38,
+    "post_window_rows": 35427
+  },
+  "clusters": {
+    "n_clusters": 32843,
+    "multi_row_clusters": 169,
+    "largest_cluster": 2387,
+    "mixed_window_clusters": 33,
+    "large_clusters_split_by_time": 1,
+    "large_cluster_rows": 2387,
+    "moved_rows": 58,
+    "split_sizes": {
+      "cal": 29587,
+      "dev": 2591,
+      "gate": 1206,
+      "external": 2101
+    },
+    "dropped_out_of_window": {
+      "dev": 43,
+      "external": 13,
+      "gate": 2
+    }
+  },
+  "output": "eval_v2/goldens_highrisk_v2.jsonl"
+}

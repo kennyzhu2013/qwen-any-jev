@@ -177,8 +177,60 @@ gate 结果（冻结后只评分一次，578 条：涉诈 514 / 正常 64）：
 - **对比 v1 probe（同 578 条 gate 行，按 v2 标签重评分）**：v1 bal 0.601 / recall 0.902 / TNR 0.300；v2−v1 Δbal +0.290 [0.251, 0.327]，Δacc +0.237 [0.202, 0.270]，McNemar b=16/c=153，p=3.03e-29。差值同时包含标签重定义与 rubric 变化，作诊断参考。
 - **错误分析（全量 gate argmax，178 错）**：误报集中在仅 4.1 违规负类（正常 109、贷款相关 32）；漏报集中在 4.2 难例（引导贷款用户添加第三方微信 11、ab贷 9、证券投资类/年报补录/退息退费各 3）。
 - **外部正常集复评（2026-11-20）**：重庆行业卡 `20261030-1102_normal_match` 去重后 8,268 条（旧标 + agent 均判正常，与 v2 零重合），冻结 probe 的实测 FPR：argmax 1.4%、dev-R95 2.5%、FPR5 4.1%、FPR10 13.4%；把 469 条旧标正常、agent 判违规/涉诈的冲突行也全部按正常计入（最保守），FPR5 仍只有 4.5%。说明 gate 主门禁 15.2% / `human_cq_normal` 14.9% 的高误报主要来自负类构成（167/230 为仅 4.1 违规、cq_normal 为 8 月批次），不是普遍的时间漂移；这批新流量支持 `@FPR5` 在正常流量上接近 dev 5% 目标。agent 负类可靠（重合核对：agent 正常/违规行的 v2 4.2 率仅 0.8%/0.1%），但 agent 涉诈 precision 仅 0.245，不能当金标。已生成 207 条 agent 涉诈、335 条 4.1 冲突、406 条旧涉诈-agent 正常的复核表 `runs/external_cq/review_queue_external.xlsx`。时间外推批次 11-04..11-13 去重后 3,966 条的描述性结果：agent 违规 3,487 条在 FPR5 的 probe 阳性率仅 0.8%，agent 正常 406 条 3.9%；agent 涉诈 73 条中 ab贷 14 条 probe 12/14 ≥0.5，引导加微 40 条 2/40、手机租赁 9 条 0/9。负类成本约 1% 已可评估。标签策略：14 条 forward ab贷 已确认为正例；其余 193 条按场景分层抽样 88 条估噪（`review_sample.xlsx`），仅当场景抽样精度点估计 ≥0.90 且 Wilson 下界 ≥0.70 时自动采纳剩余行，否则保持待定；probe 不参与标签采纳（避免高估 recall）。详见 `runs/external_cq/report.md` 与 `labeling_policy.md`。
-- **Off-ramp 判断**：probe 在 v2 上有明确可分性（相对 v1 重评分 Δbal +0.290），但门禁与成本尚未同时闭合：argmax recall 差 1.6pp；FPR5 虽过 recall，在主门禁负类 / `human_cq_normal` 上误报约 23%，而在新外部正常集上仅 4.5%——误报成本高度依赖目标流量，必须按实际流量定。这不构成「表示能力不足」的证据，**暂不启动 M1 LoRA**；下一步是把操作点与误报成本交业务确认，并用目标流量校准阈值。若业务要求 argmax recall ≥0.95，优先补 4.2 难例（引导加微、ab贷）而不是直接上 LoRA。
+- **外部抽样复核与时间外推 recall（2026-11-24）**：88 条抽样经贷款/顶名规则重判后确认 15 条 4.2（17.0%）：原复核 7 条 + 规则重判新增 8 条（贷款相关 7/7、ab贷 2/4；明细 `loan_recheck.md`）。没有任何场景达到自动采纳门槛（点≥0.90 且 Wilson 下界≥0.70），自动采纳 0 条，105 条保持待定。最终外部正例 29（`user_confirmed_ab贷` 14 + `rule_recheck_loan` 9 + `sample_review` 6），105 条待定不进入正负例。时间外推 11-04..11-13：15 条正例（14 ab贷 + 1 套路运）、3,917 条负例、34 条待定排除；冻结 probe 的 FPR5 recall 0.800（12/15，95% CI 0.548–0.930），FPR10 0.933（14/15），TNR 0.988/0.968。合并 29 条外部正例后 FPR5 recall 仅 0.655（19/29），说明 probe 对非 ab贷 贷款欺诈（伪造材料、冒充机构、背债）识别能力弱。正例以 ab贷 为主、样本小，不能据此判定 0.95；需更多非 ab贷 人工正例。注意 1030 的 4 条 ab贷 重判后 2 条确认；14 条 forward ab贷 为用户直接确认、未盲复核，若其中有误报，recall 分子/分母都会变。
+- **FPR10 主操作点确认（2026-11-24）**：业务确认以 dev 冻结阈值 **0.1403** 为主操作点，recall 目标 **≥0.90**；两条低分 ab贷（P=0.148/0.114）经业务复核均为 ab贷。FPR10 下 gate 主门禁 recall **0.983**、external forward **0.933（14/15）**、外部正常集 FPR **13.4%**；阈值 0.1480 可保持 0.933 同时把正常 FPR 降到 12.55%，再往上 recall 掉到 0.867。recall 目标已达标，剩余问题是误报复核成本；详见 `runs/external_cq/fpr10_operating_point.md`。
+- **影子运行启动（2026-11-24）**：业务确认阈值 0.1403、可承受约 13% 正常误报。影子数据用 `CQ_highrisk_level_1101-1116.csv`（3,334 条高风险，11-01..11-16；agent silver 涉诈 2,665 / 非涉诈 669），已建 `runs/external_cq/shadow_1101_1116.jsonl` 并提特征；复核工作簿 `shadow_1101_1116/review.xlsx`（已标记全量 + 未标记随机 200 条 FN 审计）与每日监控 `eval/shadow_monitor.py` 已就绪。初始打分（vs agent silver，非人工金标）：标记 1,582/3,334（47.5%，~99/天），precision 0.877、recall 0.520；分场景 ab贷 0.984、年报 0.996、引导加微 0.367、验证码 0.459。silver 标签噪声大（此前外部抽样 agent 引导加微 precision 仅 5.6%），低 recall 可能是 agent 误报被 probe 拒绝，也可能是 probe 泛化不足，必须人工复核后才能判定；复核队列 `shadow_1101_1116/review.xlsx` 已生成（已标记 1,582 + 未标记抽样 200）。详见 `shadow_1101_1116/initial_results.md`。
+- **20261115-1125 高质量匹配批次时间外推（2026-12-01）**：raw 2,519 → unique 2,056（463 条重复内容）；10 条 4.2 正例（6 ab贷、3 年报、1 其他）+ 2,046 条 4.1 负例。FPR10 recall **0.900**（9/10，95% CI 0.596–0.982）、FPR **2.25%**；FPR5 也是 recall 0.900、FPR 0.93%；唯一 FN 是 P=0.139 的边界 ab贷（阈值 0.139 时 10/10、FPR 2.30%）。这是目前最干净的时间外推结果，支持 probe 稳定；但正例只有 10 条，CI 宽，不能单独证明 0.95。详见 `runs/external_cq/match_1115_1125/report.md`。
+- **Off-ramp 判断**：以 FPR10 为主操作点，gate recall 0.983、external forward 0.933，已达到 recall ≥0.90；线性 probe 不需要 LoRA。剩余瓶颈是 13.4% 的正常 FPR/复核量：业务能接受则直接影子运行，不能接受则先做二阶段分诊或目标流量校准。合并 29 条外部正例后 FPR10 recall 0.759 主要来自非 ab贷 贷款欺诈，按业务决定不作为本轮目标。**暂不启动 M1 LoRA**，除非影子运行证明差距来自表示能力。
 - **产物**：`runs/v2/features_binary.npz`、`runs/v2/probe/`、`runs/v2/report.md`、`runs/v2/gate_results.json`；脚本 `eval/task_v2.py`、`eval/features.py --task v2`、`eval/report_v2.py`。
+
+### 2.7 高风险任务扩展（2026-12-01，进行中）
+
+业务确认：目标从「4.2 涉诈」扩展为 **`risk_level=高风险`（含 4.2 涉诈 + 4.1 高风险违规）**，FPR≤10% 的分母为全量正常 + 低/中风险。
+
+- **现有 is_fraud probe 不满足**：在 FPR≤10% 阈值下，v2 全量 gate 的高风险 recall 0.747（4.2 0.978、4.1 高风险 0.29）；1115-1125 匹配批高风险 recall 0.611（4.2 0.900、4.1 高风险 0.25）。4.1 高风险是主要缺口。
+- **新任务**：`eval/task_highrisk.py`（prompt/rubric）、`eval_v2/goldens_highrisk.jsonl`（9,381 条，高风险 1,285 = 4.2 919 + 4.1 高 366；负类 8,096）、`runs/v2/features_highrisk.npz`（高风险 prompt 特征）。
+- **新头**：`eval/probe_highrisk.py`；cal 拟合、dev 选层/L2/类权重，阈值在 dev 非高风险上校准到 FPR≤10%，gate 只评一次；产出 `runs/v2/probe_highrisk/` 与 `runs/v2/gate_results_highrisk.json`。首版结果：dev recall 0.944 / FPR 9.98%；gate recall **0.888** / FPR **13.6%**（4.2 0.943、4.1 高风险 **0.766**）；若把 gate FPR 压到 10%，高风险 recall 0.816、4.1 高风险 0.605。外部 1115-1125（18 条高风险）：FPR10 阈值 0.3746 下 recall **0.611**（4.2 0.70、4.1 高 0.50）；shadow 3,334 条高风险（原按 agent silver 使用）的 flag rate 56.2%（引导加微 36.5%、ab贷 93.5%、年报 95.7%）。专用 4.1 头（`eval/probe_41high.py`）：gate 4.1 recall 0.814 / FPR 13.0%；与 4.2 头 OR 组合 gate recall 0.944 / FPR 18.4%，外部 1115 recall 0.889 / FPR 3.8%；gate 上 joint 阈值后验在 FPR≤10% 时最高 recall 0.861（4.1 高 0.689）。仍不达标。**未达到 recall≥0.9 且 FPR≤10%，不能上线**；瓶颈是 4.1 高风险正例（v2 仅 366）与分布迁移。下一步补 4.1 高正例、评估专用 4.1 高风险头/多分类头，必要时再评估 LoRA。
+- **评估口径**：高风险 recall（分 4.2 / 4.1 高风险）、非高风险 FPR≤10%、ECE、分层权重与 CI；外部用 1115-1125 匹配批和 1101-1116 高风险批验证。所有阈值从 `gate_results_highrisk.json` 读取。
+
+### 2.8 高质量数据集并入人工金标（2026-12-01，已完成）
+
+业务确认：`高质量数据集.csv` 中的 **5 个来源全部按人工金标处理**，包括第 2.2 行 `CQ_highrisk_level_1101-1116.csv` 的 3,336 条 agent-only 高风险（业务确认为人工确认过；源导出只有 `cq_agent_*` 字段，原始字段保留为 `old_*` 审计列，`gold_status=human_gold_confirmed`）。`*_unmatch_result.csv` 仍不是金标，保持待复核/外部评估身份。
+
+- **产物**：`eval/import_hq_gold.py`、`assets/复核数据_hq_gold.csv`、`runs/hq_gold/summary.json`；不覆盖 `assets/复核数据_v2.csv` 和 `eval_v2/` 冻结产物。
+- **去重后规模**：30,670 → **29,905 条**（25 条重复 ID、740 条规范化正文重复；跨来源按 ID 优先、正文次之去重）。cohort：match 26,571 + high-risk 3,334。
+- **分布**：合规 14,635 / 低风险 11,651 / 中风险 79 / **高风险 3,540**（4.2 涉诈 2,676 + 4.1 高风险 864）；`is_fraud=1` 2,676；`is_violation=1` 15,270。高风险/4.2 正例分别约为现有 9,381 数据集的 2.8× / 2.9×。
+- **与主数据集重叠**：3,763 个 ID（3,105 来自 10/15–11/2 match、658 来自 11/03–11/13 match；其中高风险 49、4.2 28）。合并时必须去重，不能把同一通话计两次。
+- **使用限制**：3,334 条高风险池原先只做影子/外部验证，flag rate 56.2%（引导加微 36.5%、ab贷 93.5%、年报 95.7%）；现在它是金标，若直接当召回基准，当前 probe 远低于 0.9，尤其引导加微（1,599 条）。该池覆盖 11/1–11/16，与 11/15–11/25 外部批时间相邻但 ID 零重叠；训练/评估前必须按时间或近重复簇拆分，不能在同一批上既训又评。
+- **下一步**：用新 gold 重建高风险任务的 cal/dev/gate（按时间 + 近重复簇），重训 `probe_highrisk`，并把 11/15–11/25 匹配批保留为时间外推；现有 `runs/v2` 结果不可与新 gold 直接比较。
+
+### 2.9 高风险任务重建（2026-12-01，进行中）
+
+输入为 `assets/复核数据_v2.csv`（9,381）+ `assets/复核数据_hq_gold.csv`（29,905），按 ID/正文去重（主数据集优先），再做近重复簇（SimHash 字符 3-gram，Hamming≤4）。产物：`eval_v2/goldens_highrisk_v2.jsonl`（35,427 条）、`runs/v2/highrisk_gold_split.json`；脚本 `eval/build_highrisk_gold.py`。
+
+- **时间切分**：cal ≤11/07（29,587 条）、dev 11/08–11/11（2,548）、gate 11/12–11/14（1,204）、external 11/15–11/25（2,088）。external 只做时间外推，不参与训练/选型。cal 覆盖 7/29–11/07，包含 high-risk 池 11/01–11/07 的 1,935 条高风险，用于训练 4.1 高风险。
+- **正例**：cal 3,329（4.2 2,464 + 4.1高 865）、dev 855（662 + 193）、gate 498（371 + 127）、external 93（69 + 24）。总高风险 4,775、4.2 3,566、4.1高 1,209。
+- **近重复簇策略**：2,387 条“低息贷款”通用话术模板按时间拆开（`large_clusters_split_by_time`）；其余小簇整簇归入其最晚时间窗，避免模板跨 split；为严格时间窗丢弃 dev 43 / gate 2 / external 13 条窗口外行。
+- **特征**：`runs/v2/features_highrisk_v2.npz`（35,427×4×2560；4 个 shard 并行提取，层 8/16/24/32）；文件约 1–1.5GB，**不提交 git**（远程单文件上限 100MB），本地复现即可。
+- **复评（2026-12-01，已完成）**：`eval/probe_highrisk.py` 选中 layer 32 / L2 0.01 / class_weight none；dev recall 0.906 / FPR 0.0998。dev 冻结 FPR10 阈值 **0.1060**，gate 与 external 各评一次。
+  - **gate @FPR10**：overall recall **0.890** / FPR **0.055** / ECE 0.094（498 条高风险）；**4.2 涉诈 0.898**（n=371）、**4.1 高风险 0.866**（n=127）。cluster bootstrap 95% CI recall 0.861–0.916。门禁：recall 差 1.0pp 未过；FPR、ECE 通过。
+  - **external @FPR10（11/15–11/25 时间外推）**：overall recall **0.892** / FPR **0.088** / ECE 0.064（93 条高风险）；**4.2 0.928**（n=69）、**4.1 高风险 0.792**（n=24）。CI 0.823–0.950。按 cohort：high-risk 富集批 75 条 recall 0.893（4.2 0.933、4.1高 0.733）；干净匹配批 2,013 条 recall 0.889（4.2 9/9、4.1高 9/9）。
+  - **argmax 不可用**：gate 0.498 / external 0.548；类别不平衡下必须用 FPR10 阈值。
+  - **判读**：新 gold 明显补强 4.1 高风险（旧 gate 0.766 → 新 gate 0.866；external 0.792），但 4.1 仍是弱项，尤其 external 的 high-risk 富集批 11/15–16（0.733，n=15）；4.2 已稳定在 0.90+（gate 0.898、external 0.928）。gate 只差 1.0pp，external 点估计 0.892 且 CI 上界 0.950；不能据此宣布过门禁，但方向明确。external 的 4.2/4.1 各 9 条（干净匹配批）CI 很宽，4.1 外部结论主要来自 15 条 high-risk 富集批行，需扩样。
+  - **external FN 结构**：4.2 漏 5 条（引导加微 2、年报 2、手机租赁 1，P=0.03–0.10）；4.1 高漏 5 条（贷款相关 4、其他 1，P=0.005–0.105）。4.1 的缺口集中在「贷款相关」高风险，不是边界抖动；若要继续提升，优先补 4.1 贷款相关正例或做专用 4.1 头/OR 组合。
+  - **后续版本计划（本轮不做）**：4.1 高风险正例补充暂缓，列入下一版本；优先补「贷款相关」高风险与 external 干净匹配批的 4.1 正例，目标每关键场景 ≥50–100 条。本轮先做专用 4.1 头 + 4.2 头的 OR/联合阈值（`eval/probe_41high_v2.py`）。
+  - **产物**：`runs/v2/report_highrisk_v2.md`、`runs/v2/gate_results_highrisk_v2.json`、`runs/v2/probe_highrisk_v2/`、`runs/v2/highrisk_v2_gate_stratified.json`、`runs/v2/highrisk_v2_external_stratified.json`。
+
+### 2.10 4.1 专用头 + 主头联合复评（2026-12-01，已完成）
+
+- **专用 4.1 头**：layer 24 / L2 0.01 / class_weight none / t41=0.0248。单独在 gate 4.1 高 recall **0.921**、external 4.1 高 **0.875**；但 4.2 很弱（gate 0.744、external 0.812），不能单独用。
+- **新训专用 4.2 头**（is_fraud 目标，layer 32 / L2 0.01 / balanced）：gate 4.2 0.836、external 0.841，明显弱于全高风险主头；4.1+专用 4.2 头在 dev FPR10 约束下 external 仅 0.871，不采用。
+- **采用 4.1 头 + 全高风险主头**：
+  - 各自 dev FPR10 的 OR：gate 0.944 / external **0.957**，但 dev FPR 14.2%、external FPR **12.3%**——突破 FPR10，仅作对照。
+  - dev 组合非高风险 FPR≤10% 的 2D OR 网格（t41=0.0448、tmain=0.1387）：dev FPR 10.0%；gate **0.898**（4.2 0.884、4.1 高 0.937）FPR 5.9%；external **0.903**（4.2 0.913、4.1 高 0.875）FPR 9.0%。Wilson CI：gate 0.868–0.921；external 0.826–0.948；external 4.1 0.690–0.957。
+  - `max(p41, pmain)` 联合阈值无增益（external 0.892），不采用。
+- **判读**：在 FPR10 约束下，4.1+主头 2D OR 把 external 从 0.892 提到 **0.903**、4.1 高从 0.792 提到 **0.875**，代价是 4.2 0.928→0.913；gate 0.898 仍差 0.2pp，external 点估计过 0.90 但 CI 下界 0.826，不能算统计证明。若业务能接受 external FPR 12.3%，无约束 OR 可达 0.957（4.2 0.971、4.1 高 0.917），但违反 FPR10。
+- **产物**：`eval/probe_41high_v2.py`、`eval/combine_41_main.py`、`eval/report_41high_v2.py`、`runs/v2/gate_results_41high_v2.json`、`runs/v2/combine_41_main.json`、`runs/v2/report_41high_v2.md`、`runs/v2/report_41_main.md`。
 
 ---
 

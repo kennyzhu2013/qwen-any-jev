@@ -1,0 +1,182 @@
+{
+  "个体工商户年报补录收费": {
+    "n": 257,
+    "agent_fraud": 257,
+    "agent_nonfraud": 0,
+    "expected_tp": 257.0,
+    "expected_fp": 0.0,
+    "expected_flagged": 257.0,
+    "assumed_recall": 1.0
+  },
+  "企业营销与招商服务": {
+    "n": 3,
+    "agent_fraud": 0,
+    "agent_nonfraud": 3,
+    "expected_tp": 0.0,
+    "expected_fp": 0.4,
+    "expected_flagged": 0.4,
+    "assumed_recall": 0.983
+  },
+  "其他": {
+    "n": 113,
+    "agent_fraud": 22,
+    "agent_nonfraud": 91,
+    "expected_tp": 21.6,
+    "expected_fp": 12.2,
+    "expected_flagged": 33.8,
+    "assumed_recall": 0.983
+  },
+  "冒充快递中心理赔诈骗": {
+    "n": 3,
+    "agent_fraud": 3,
+    "agent_nonfraud": 0,
+    "expected_tp": 2.9,
+    "expected_fp": 0.0,
+    "expected_flagged": 2.9,
+    "assumed_recall": 0.983
+  },
+  "冒充快递理赔诈骗": {
+    "n": 1,
+    "agent_fraud": 1,
+    "agent_nonfraud": 0,
+    "expected_tp": 1.0,
+    "expected_fp": 0.0,
+    "expected_flagged": 1.0,
+    "assumed_recall": 0.983
+  },
+  "失物招领/车祸目击人敲诈诈骗": {
+    "n": 1,
+    "agent_fraud": 1,
+    "agent_nonfraud": 0,
+    "expected_tp": 1.0,
+    "expected_fp": 0.0,
+    "expected_flagged": 1.0,
+    "assumed_recall": 0.983
+  },
+  "套路运诈骗": {
+    "n": 1,
+    "agent_fraud": 1,
+    "agent_nonfraud": 0,
+    "expected_tp": 1.0,
+    "expected_fp": 0.0,
+    "expected_flagged": 1.0,
+    "assumed_recall": 0.983
+  },
+  "店铺搭建诈骗": {
+    "n": 1,
+    "agent_fraud": 1,
+    "agent_nonfraud": 0,
+    "expected_tp": 1.0,
+    "expected_fp": 0.0,
+    "expected_flagged": 1.0,
+    "assumed_recall": 0.983
+  },
+  "引导贷款用户添加第三方微信": {
+    "n": 1598,
+    "agent_fraud": 1598,
+    "agent_nonfraud": 0,
+    "expected_tp": 1535.7,
+    "expected_fp": 0.0,
+    "expected_flagged": 1535.7,
+    "assumed_recall": 0.961
+  },
+  "引流第三方平台": {
+    "n": 151,
+    "agent_fraud": 3,
+    "agent_nonfraud": 148,
+    "expected_tp": 2.9,
+    "expected_fp": 19.8,
+    "expected_flagged": 22.8,
+    "assumed_recall": 0.983
+  },
+  "手机租赁套路贷诈骗": {
+    "n": 48,
+    "agent_fraud": 48,
+    "agent_nonfraud": 0,
+    "expected_tp": 47.2,
+    "expected_fp": 0.0,
+    "expected_flagged": 47.2,
+    "assumed_recall": 0.983
+  },
+  "拼多多退保诈骗": {
+    "n": 9,
+    "agent_fraud": 9,
+    "agent_nonfraud": 0,
+    "expected_tp": 8.8,
+    "expected_fp": 0.0,
+    "expected_flagged": 8.8,
+    "assumed_recall": 0.983
+  },
+  "机票退、改签诈骗": {
+    "n": 1,
+    "agent_fraud": 1,
+    "agent_nonfraud": 0,
+    "expected_tp": 1.0,
+    "expected_fp": 0.0,
+    "expected_flagged": 1.0,
+    "assumed_recall": 0.983
+  },
+  "法律服务": {
+    "n": 4,
+    "agent_fraud": 0,
+    "agent_nonfraud": 4,
+    "expected_tp": 0.0,
+    "expected_fp": 0.5,
+    "expected_flagged": 0.5,
+    "assumed_recall": 0.983
+  },
+  "网贷平台退息退费": {
+    "n": 34,
+    "agent_fraud": 34,
+    "agent_nonfraud": 0,
+    "expected_tp": 17.0,
+    "expected_fp": 0.0,
+    "expected_flagged": 17.0,
+    "assumed_recall": 0.5
+  },
+  "证券投资类": {
+    "n": 14,
+    "agent_fraud": 14,
+    "agent_nonfraud": 0,
+    "expected_tp": 13.8,
+    "expected_fp": 0.0,
+    "expected_flagged": 13.8,
+    "assumed_recall": 0.983
+  },
+  "贷款相关": {
+    "n": 436,
+    "agent_fraud": 45,
+    "agent_nonfraud": 391,
+    "expected_tp": 44.2,
+    "expected_fp": 52.4,
+    "expected_flagged": 96.6,
+    "assumed_recall": 0.983
+  },
+  "贷款相关-ab贷": {
+    "n": 370,
+    "agent_fraud": 370,
+    "agent_nonfraud": 0,
+    "expected_tp": 370.0,
+    "expected_fp": 0.0,
+    "expected_flagged": 370.0,
+    "assumed_recall": 1.0
+  },
+  "违规催收": {
+    "n": 34,
+    "agent_fraud": 2,
+    "agent_nonfraud": 32,
+    "expected_tp": 2.0,
+    "expected_fp": 4.3,
+    "expected_flagged": 6.3,
+    "assumed_recall": 0.983
+  },
+  "验证码/短信转发诈骗": {
+    "n": 255,
+    "agent_fraud": 255,
+    "agent_nonfraud": 0,
+    "expected_tp": 250.7,
+    "expected_fp": 0.0,
+    "expected_flagged": 250.7,
+    "assumed_recall": 0.983
+  }
+}

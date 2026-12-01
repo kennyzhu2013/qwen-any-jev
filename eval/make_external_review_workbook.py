@@ -30,6 +30,9 @@ from openpyxl.worksheet.datavalidation import DataValidation
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from eval.external_labels import parse_agent_result, suggested_v2  # noqa: E402
+from eval.score_external import load_thresholds  # noqa: E402
+
+THRESHOLD = 0.5  # overwritten from --gate-results in main()
 
 HEADER_FILL = PatternFill("solid", fgColor="1F4E79")
 HEADER_FONT = Font(color="FFFFFF", bold=True)
@@ -193,7 +196,7 @@ def write_table(ws, rows: list[dict]) -> None:
             r["source_date"], r["old_label"], r["agent_res"], r["kind"],
             r["agent_risk"] or "", r["scene"], r["subtype"] or "",
             r["conf"], "" if r["p_fraud"] is None else r["p_fraud"],
-            "" if r["p_fraud"] is None else int(r["p_fraud"] >= 0.3074820786714554),
+            "" if r["p_fraud"] is None else int(r["p_fraud"] >= THRESHOLD),
             sug["is_fraud"], sug["is_violation"], sug["risk_level"],
             sug["scene_category"], sug["scene_subtype"],
             "是" if sug["scene_conflict"] else "", safe(r["state"]),
@@ -318,7 +321,12 @@ def main() -> int:
                     default="runs/external_cq/forward_1103_1113/predictions.jsonl")
     ap.add_argument("--out", default="runs/external_cq/review_queue_external.xlsx")
     ap.add_argument("--csv-out", default="runs/external_cq/review_queue_external.csv")
+    ap.add_argument("--gate-results", default="runs/v2/gate_results.json")
+    ap.add_argument("--threshold-name", default="fpr_5")
     args = ap.parse_args()
+
+    global THRESHOLD
+    THRESHOLD = load_thresholds(Path(args.gate_results))[args.threshold_name]
 
     rows = build_rows(args)
     wb = Workbook()
@@ -352,7 +360,7 @@ def main() -> int:
                 "agent子类": r["subtype"] or "", "agent置信度": r["conf"],
                 "probe_P涉诈": "" if r["p_fraud"] is None else f"{r['p_fraud']:.6f}",
                 "probe@FPR5": "" if r["p_fraud"] is None else int(
-                    r["p_fraud"] >= 0.3074820786714554),
+                    r["p_fraud"] >= THRESHOLD),
                 "建议_is_fraud": sug["is_fraud"], "建议_is_violation": sug["is_violation"],
                 "建议_risk": sug["risk_level"], "建议_scene": sug["scene_category"],
                 "建议_subtype": sug["scene_subtype"],

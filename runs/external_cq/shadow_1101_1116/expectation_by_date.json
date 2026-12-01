@@ -1,0 +1,82 @@
+{
+  "20261101": {
+    "n": 117,
+    "agent_fraud": 101,
+    "expected_flagged": 96.4
+  },
+  "20261102": {
+    "n": 283,
+    "agent_fraud": 224,
+    "expected_flagged": 216.9
+  },
+  "20261103": {
+    "n": 466,
+    "agent_fraud": 372,
+    "expected_flagged": 359.7
+  },
+  "20261104": {
+    "n": 440,
+    "agent_fraud": 360,
+    "expected_flagged": 346.6
+  },
+  "20261105": {
+    "n": 320,
+    "agent_fraud": 241,
+    "expected_flagged": 235.4
+  },
+  "20261106": {
+    "n": 255,
+    "agent_fraud": 200,
+    "expected_flagged": 194.0
+  },
+  "20261107": {
+    "n": 54,
+    "agent_fraud": 48,
+    "expected_flagged": 45.6
+  },
+  "20261108": {
+    "n": 89,
+    "agent_fraud": 75,
+    "expected_flagged": 71.9
+  },
+  "20261109": {
+    "n": 250,
+    "agent_fraud": 207,
+    "expected_flagged": 198.9
+  },
+  "20261110": {
+    "n": 235,
+    "agent_fraud": 190,
+    "expected_flagged": 183.3
+  },
+  "20261111": {
+    "n": 260,
+    "agent_fraud": 204,
+    "expected_flagged": 197.8
+  },
+  "20261112": {
+    "n": 231,
+    "agent_fraud": 179,
+    "expected_flagged": 174.0
+  },
+  "20261113": {
+    "n": 221,
+    "agent_fraud": 175,
+    "expected_flagged": 169.4
+  },
+  "20261114": {
+    "n": 38,
+    "agent_fraud": 28,
+    "expected_flagged": 27.5
+  },
+  "20261115": {
+    "n": 49,
+    "agent_fraud": 36,
+    "expected_flagged": 35.3
+  },
+  "20261116": {
+    "n": 26,
+    "agent_fraud": 25,
+    "expected_flagged": 23.5
+  }
+}

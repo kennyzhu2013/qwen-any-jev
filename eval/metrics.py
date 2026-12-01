@@ -157,12 +157,17 @@ def summarize_binary(
     *,
     fpr_targets: Sequence[float] = (0.01, 0.05, 0.10),
 ) -> dict:
-    """Binary summary; assumes options[0] = negative, options[1] = fraud."""
-    if len(options) != 2 or list(options)[1] != "涉诈":
-        raise ValueError(
-            f"binary summary expects [negative, '涉诈'], got {list(options)}"
-        )
+    """Binary summary; options[0] = negative, options[1] = positive.
+
+    The positive class is normally ``涉诈``; the high-risk task uses
+    ``高风险``.  Metric keys keep the historical ``fraud_*`` names so the v2
+    reports stay compatible; for the high-risk task they mean positive-class
+    recall/precision.
+    """
+    if len(options) != 2:
+        raise ValueError(f"binary summary expects two options, got {list(options)}")
     negative_name = list(options)[0]
+    positive_name = list(options)[1]
     y, pred = _as_arrays(labels, answers, options)
     p = np.asarray(probs, dtype=float)
     conf = p.max(axis=1)
@@ -186,7 +191,7 @@ def summarize_binary(
 
     out = {
         "n": n,
-        "support": {negative_name: int(neg.sum()), "涉诈": int(pos.sum())},
+        "support": {negative_name: int(neg.sum()), positive_name: int(pos.sum())},
         "confusion": {"tn": tn, "fp": fp, "fn": fn, "tp": tp},
         "accuracy": acc,
         "balanced_accuracy": (fraud_recall + normal_recall) / 2.0,
@@ -199,7 +204,7 @@ def summarize_binary(
         "fraud_f1": fraud_f1,
         "macro_tpr": (fraud_recall + normal_recall) / 2.0,
         "mcc": mcc(y, pred, 2),
-        "predicted": {negative_name: int((pred == 0).sum()), "涉诈": int((pred == 1).sum())},
+        "predicted": {negative_name: int((pred == 0).sum()), positive_name: int((pred == 1).sum())},
         "mean_confidence": float(conf.mean()),
         "ece_10bin": ece(conf, correct, 10),
         "brier": brier(y, p, 2),

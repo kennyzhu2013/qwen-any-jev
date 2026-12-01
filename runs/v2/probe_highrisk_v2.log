@@ -1,0 +1,50 @@
+rows cal=29587 dev=2548 gate=1204 external=2088 high=4775 layers=[8, 16, 24, 32]
+layer= 8 l2=0.0001 cw=none     recall=0.7029 fpr=0.0998 bal=0.8016
+layer= 8 l2=0.001  cw=none     recall=0.7275 fpr=0.0998 bal=0.8138
+layer= 8 l2=0.01   cw=none     recall=0.7497 fpr=0.0998 bal=0.8249
+layer= 8 l2=0.1    cw=none     recall=0.7637 fpr=0.0998 bal=0.8320
+layer= 8 l2=1      cw=none     recall=0.7380 fpr=0.0998 bal=0.8191
+layer= 8 l2=0.0001 cw=balanced recall=0.6912 fpr=0.0998 bal=0.7957
+layer= 8 l2=0.001  cw=balanced recall=0.7205 fpr=0.0998 bal=0.8103
+layer= 8 l2=0.01   cw=balanced recall=0.7532 fpr=0.0998 bal=0.8267
+layer= 8 l2=0.1    cw=balanced recall=0.7532 fpr=0.0998 bal=0.8267
+layer= 8 l2=1      cw=balanced recall=0.7450 fpr=0.0998 bal=0.8226
+layer=16 l2=0.0001 cw=none     recall=0.7988 fpr=0.0998 bal=0.8495
+layer=16 l2=0.001  cw=none     recall=0.8339 fpr=0.0998 bal=0.8670
+layer=16 l2=0.01   cw=none     recall=0.8292 fpr=0.0998 bal=0.8647
+layer=16 l2=0.1    cw=none     recall=0.8222 fpr=0.0998 bal=0.8612
+layer=16 l2=1      cw=none     recall=0.8339 fpr=0.0998 bal=0.8670
+layer=16 l2=0.0001 cw=balanced recall=0.7836 fpr=0.0998 bal=0.8419
+layer=16 l2=0.001  cw=balanced recall=0.8211 fpr=0.0998 bal=0.8606
+layer=16 l2=0.01   cw=balanced recall=0.8211 fpr=0.0998 bal=0.8606
+layer=16 l2=0.1    cw=balanced recall=0.8269 fpr=0.0998 bal=0.8635
+layer=16 l2=1      cw=balanced recall=0.8304 fpr=0.0998 bal=0.8653
+layer=24 l2=0.0001 cw=none     recall=0.8433 fpr=0.0998 bal=0.8717
+layer=24 l2=0.001  cw=none     recall=0.8690 fpr=0.0998 bal=0.8846
+layer=24 l2=0.01   cw=none     recall=0.8912 fpr=0.0998 bal=0.8957
+layer=24 l2=0.1    cw=none     recall=0.8725 fpr=0.0998 bal=0.8863
+layer=24 l2=1      cw=none     recall=0.8667 fpr=0.0998 bal=0.8834
+layer=24 l2=0.0001 cw=balanced recall=0.8316 fpr=0.0998 bal=0.8659
+layer=24 l2=0.001  cw=balanced recall=0.8690 fpr=0.0998 bal=0.8846
+layer=24 l2=0.01   cw=balanced recall=0.8877 fpr=0.0998 bal=0.8939
+layer=24 l2=0.1    cw=balanced recall=0.8760 fpr=0.0998 bal=0.8881
+layer=24 l2=1      cw=balanced recall=0.8585 fpr=0.0998 bal=0.8793
+layer=32 l2=0.0001 cw=none     recall=0.8363 fpr=0.0998 bal=0.8682
+layer=32 l2=0.001  cw=none     recall=0.8667 fpr=0.0998 bal=0.8834
+layer=32 l2=0.01   cw=none     recall=0.9064 fpr=0.0998 bal=0.9033
+layer=32 l2=0.1    cw=none     recall=0.8854 fpr=0.0998 bal=0.8928
+layer=32 l2=1      cw=none     recall=0.8561 fpr=0.0998 bal=0.8782
+layer=32 l2=0.0001 cw=balanced recall=0.8211 fpr=0.0998 bal=0.8606
+layer=32 l2=0.001  cw=balanced recall=0.8444 fpr=0.0998 bal=0.8723
+layer=32 l2=0.01   cw=balanced recall=0.9053 fpr=0.0998 bal=0.9027
+layer=32 l2=0.1    cw=balanced recall=0.8854 fpr=0.0998 bal=0.8928
+layer=32 l2=1      cw=balanced recall=0.8667 fpr=0.0998 bal=0.8834
+
+selected layer=32 l2=0.01 cw=none dev recall=0.9064 dev FPR=0.0998
+gate recall=0.890 FPR=0.055 ECE=0.094 pass=False
+  gate 4.2_fraud: n=371 recall=0.898 CI=[0.8625356932444688, 0.9244636982532408]
+  gate 4.1_high: n=127 recall=0.866 CI=[0.7960663806533178, 0.9147175011394383]
+external recall=0.892 FPR=0.088 ECE=0.064
+  external 4.2_fraud: n=69 recall=0.928 CI=[0.8413260579060098, 0.9686522285700185]
+  external 4.1_high: n=24 recall=0.792 CI=[0.5952954674681133, 0.9075517464714814]
+wrote runs/v2/gate_results_highrisk_v2.json and runs/v2/probe_highrisk_v2

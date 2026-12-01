@@ -3,6 +3,10 @@
 - 源文件：`assets/复核数据_v2.csv`（sha256 `89f6f902483e90a2…`）
 - 生成链：`eval/merge_review_batch.py` → `scripts/backfill_spec_review.py` → `eval/merge_human_review.py` → `eval/prepare_v2.py`
 - 样本：9381 条 = human_0729 1447 条 + agent_1022 6353 条 + human_cq_normal 1581 条。
+- **2026-12-01 新增**：`assets/复核数据_hq_gold.csv`（29,905 条）作为 `高质量数据集.csv` 的人工金标（含 3,334 条业务确认的高风险池）；本目录 9,381 条冻结评估集不变，高风险任务需用新 gold 重建 cal/dev/gate，不能直接把新 gold 塞进现有 gate。
+- **高风险任务重建**：`goldens_highrisk_v2.jsonl` 35,427 条（cal 29,587 / dev 2,548 / gate 1,204 / external 2,088；高风险 4,775 = 4.2 3,566 + 4.1高 1,209；external 11/15–11/25 时间外推）。切分按时间 + 近重复簇，脚本 `eval/build_highrisk_gold.py`，统计 `runs/v2/highrisk_gold_split.json`；`external` 的 `human_hq_match_1115-1125` 子集是干净匹配批，`human_highrisk_1101_1116` 子集是高风险富集批，报告需分开。
+- **高风险 probe 复评（2026-12-01）**：layer 32 / L2 0.01 / cw none；dev 0.906 @FPR10。gate @FPR10 recall **0.890**（4.2 **0.898** / 4.1高 **0.866**）FPR 0.055；external 0.892（4.2 **0.928** / 4.1高 **0.792**）FPR 0.088。详见 `runs/v2/report_highrisk_v2.md`。
+- **4.1 专用头 + 主头联合（2026-12-01）**：4.1 头（layer 24 / L2 0.01 / none / t41=0.0248）单独 gate 4.1 0.921 / external 0.875，但 4.2 弱。4.1 头 + 主头的 2D OR 在 dev FPR≤10% 约束下：gate 0.898（4.2 0.884 / 4.1高 0.937）FPR 5.9%；external **0.903**（4.2 0.913 / 4.1高 **0.875**）FPR 9.0%。无约束 OR external 0.957 但 FPR 12.3%，突破 FPR10。详见 `runs/v2/report_41_main.md`。
 - 拆分：cal 3755（human_0729 580 + agent_1022 2542 + human_cq_normal 633；涉诈 366） / dev 1876（human_0729 289 + agent_1022 1271 + human_cq_normal 316；涉诈 186） / gate 3750（human_0729 578 + agent_1022 2540 + human_cq_normal 632；涉诈 367）
 - `human_0729` 的 1447 个 id 沿用 `eval/splits.json` 的冻结拆分；`agent_1022` 与 `human_cq_normal` 按近重复簇整簇分配（簇不跨 split），新正常行按 40/20/40 补入。
 
@@ -40,6 +44,8 @@ v2 的 prompt/rubric 定义在 `eval/task_v2.py`；特征提取与 probe 复评�
 - 逐条结论与证据见 `runs/labels_v2/review_queue_复核结论.csv`；两种复核来源的 107 条重叠冲突见 `runs/labels_v2/spec_review/conflicts_human1022_vs_spec.csv`。
 
 ## v2 probe 复评（2026-11-05）
+
+> 2026-11-24 业务确认：部署口径以 **FPR10（dev 冻结阈值 0.1403）** 为主操作点，recall 目标 ≥0.90；`runs/v2/report.md` 中的 argmax 仍是预注册主门禁，保留作审计对照。外部验证见 `runs/external_cq/fpr10_operating_point.md`。
 
 - 特征：`runs/v2/features_binary.npz`（9381×4×2560，最后一 token，层 8/16/24/32）；probe 选中 layer 24、L2 0.1、class weight balanced。
 - dev（选择用，gate 未参与）：bal 0.952、涉诈 recall 0.935、非涉诈 recall 0.969、ECE 0.011。

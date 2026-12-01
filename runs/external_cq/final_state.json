@@ -1,0 +1,162 @@
+{
+  "external_positives": 29,
+  "external_negatives": 73,
+  "positive_by_source": {
+    "user_confirmed_ab贷": 14,
+    "sample_review": 6,
+    "rule_recheck_loan": 9
+  },
+  "negative_by_source": {
+    "sample_review_negative": 71,
+    "rule_recheck_normal": 2
+  },
+  "pending": 105,
+  "pending_by_scene": {
+    "个体工商户年报补录收费": 12,
+    "其他": 4,
+    "引导贷款用户添加第三方微信": 71,
+    "手机租赁套路贷诈骗": 4,
+    "验证码/短信转发诈骗": 14
+  },
+  "forward_eval": {
+    "argmax": {
+      "recall": 0.8,
+      "tnr": 0.9931069696196069,
+      "confusion": {
+        "tn": 3890,
+        "fp": 27,
+        "fn": 3,
+        "tp": 12
+      }
+    },
+    "probe@devR95": {
+      "recall": 0.8,
+      "tnr": 0.9918304825121266,
+      "confusion": {
+        "tn": 3885,
+        "fp": 32,
+        "fn": 3,
+        "tp": 12
+      }
+    },
+    "probe@fpr5": {
+      "recall": 0.8,
+      "tnr": 0.988001021189686,
+      "confusion": {
+        "tn": 3870,
+        "fp": 47,
+        "fn": 3,
+        "tp": 12
+      }
+    },
+    "probe@fpr10": {
+      "recall": 0.9333333333333333,
+      "tnr": 0.9678325248914986,
+      "confusion": {
+        "tn": 3791,
+        "fp": 126,
+        "fn": 1,
+        "tp": 14
+      }
+    }
+  },
+  "combined_recall": {
+    "argmax": {
+      "detected": 16,
+      "n": 29,
+      "recall": 0.5517241379310345,
+      "ci95": [
+        0.37547963210970914,
+        0.7158683197696281
+      ]
+    },
+    "devR95": {
+      "detected": 19,
+      "n": 29,
+      "recall": 0.6551724137931034,
+      "ci95": [
+        0.47345104090476137,
+        0.80059281473325
+      ]
+    },
+    "fpr5": {
+      "detected": 19,
+      "n": 29,
+      "recall": 0.6551724137931034,
+      "ci95": [
+        0.47345104090476137,
+        0.80059281473325
+      ]
+    },
+    "fpr10": {
+      "detected": 22,
+      "n": 29,
+      "recall": 0.7586206896551724,
+      "ci95": [
+        0.5789239838218867,
+        0.8778157755747991
+      ]
+    }
+  },
+  "fpr10_operating_point": {
+    "threshold": 0.1402982473373413,
+    "recall_target": 0.9,
+    "forward_recall": 0.9333333333333333,
+    "forward_fn": "2026111117023776936096 (ab贷, P=0.114)",
+    "gate_primary_recall": 0.9827586206896551,
+    "external_normal_fpr": 0.13413014078376875,
+    "recall_ge_0.9_min_normal_fpr": 0.12554426705370006,
+    "recall_ge_0.9_threshold": 0.148,
+    "note": "两条低分 ab贷 P=0.148/0.114 已业务确认为 ab贷；combined 29 recall 0.759 含非 ab贷 贷款欺诈，不作为本轮目标"
+  },
+  "shadow_run": {
+    "source": "/nfsdisk3/dataset/industry_card/Agent_dataset/CQ_highrisk_level_1101-1116.csv",
+    "goldens": "runs/external_cq/shadow_1101_1116.jsonl",
+    "n": 3334,
+    "agent_fraud": 2665,
+    "agent_nonfraud": 669,
+    "dates": "2026-11-01..2026-11-16",
+    "threshold": 0.1402982473373413,
+    "expected_flagged_if_transfer": 2577,
+    "expected_flagged_per_day": 161,
+    "workbook": "runs/external_cq/shadow_1101_1116/review.xlsx",
+    "monitor": "eval/shadow_monitor.py",
+    "note": "高风险富集流量，agent 标签为 silver；最终以人工复核为准",
+    "flagged": 1582,
+    "flagged_rate": 0.47450509898020393,
+    "flagged_per_day": 98.875,
+    "silver_precision": 0.8767383059418458,
+    "silver_recall": 0.5204502814258912,
+    "silver_tp": 1387,
+    "silver_fp": 195,
+    "silver_fn": 1278,
+    "silver_tn": 474,
+    "status": "initial scoring done; human review pending",
+    "initial_results": "runs/external_cq/shadow_1101_1116/initial_results.md"
+  },
+  "match_1115_1125": {
+    "source": "chongqing20261115-1125_match_result.csv",
+    "raw": 2519,
+    "unique_content": 2056,
+    "positives": 10,
+    "negatives": 2046,
+    "fpr10_recall": 0.9,
+    "fpr10_ci": [
+      0.5958499732047615,
+      0.9821237869049271
+    ],
+    "fpr10_tnr": 0.9775171065493646,
+    "fpr10_confusion": {
+      "tn": 2000,
+      "fp": 46,
+      "fn": 1,
+      "tp": 9
+    },
+    "fpr5_recall": 0.9,
+    "fpr5_tnr": 0.990713587487781,
+    "fn_ids": [
+      "2026111618291213087658"
+    ],
+    "report": "runs/external_cq/match_1115_1125/report.md"
+  }
+}

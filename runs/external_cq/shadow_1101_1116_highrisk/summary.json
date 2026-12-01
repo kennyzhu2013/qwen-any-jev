@@ -1,0 +1,45 @@
+{
+  "features": "runs/external_cq/features_shadow_1101_1116_highrisk.npz",
+  "head": "runs/v2/probe_highrisk/probe_head.npz",
+  "layer": 24,
+  "n": 3334,
+  "unique_ids": 3334,
+  "label_counts": {
+    "高风险": 3334
+  },
+  "expected_label": "非高风险",
+  "score_stats": {
+    "mean": 0.4848744873569421,
+    "p50": 0.48591186112016727,
+    "p90": 0.9670036012776715,
+    "p95": 0.9835654917762199,
+    "p99": 0.9971540809685362,
+    "max": 0.9998628815205813
+  },
+  "thresholds": {
+    "argmax": {
+      "threshold": 0.5,
+      "predicted_positive": 1653,
+      "rate": 0.4958008398320336,
+      "rate_ci95": [
+        0.4788439504328457,
+        0.5127673946997978
+      ],
+      "rate_by_label": {
+        "高风险": 0.4958008398320336
+      }
+    },
+    "fpr_10": {
+      "threshold": 0.3746253699064255,
+      "predicted_positive": 1874,
+      "rate": 0.5620875824835033,
+      "rate_ci95": [
+        0.545184938776295,
+        0.5788473153339022
+      ],
+      "rate_by_label": {
+        "高风险": 0.5620875824835033
+      }
+    }
+  }
+}

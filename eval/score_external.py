@@ -35,9 +35,16 @@ def softmax(logits: np.ndarray) -> np.ndarray:
 
 def load_thresholds(path: Path) -> dict[str, float]:
     results = json.loads(path.read_text(encoding="utf-8"))
-    thresholds = {
-        "argmax": float(results["selection"]["thresholds"]["argmax"]),
-    }
+    selection = results.get("selection", {})
+    thresholds: dict[str, float] = {}
+    nested = selection.get("thresholds")
+    if isinstance(nested, dict):
+        thresholds.update({str(k): float(v) for k, v in nested.items()})
+    for name, value in selection.items():
+        if (isinstance(value, (int, float))
+                and ("threshold" in str(name)
+                     or str(name) in ("argmax", "fpr_5", "fpr_10", "fpr_10_target"))):
+            thresholds[str(name)] = float(value)
     for name, point in results.get("operating_points", {}).items():
         thresholds[name] = float(point["threshold"])
     return thresholds
@@ -71,7 +78,7 @@ def main() -> int:
     logits = z @ head["weight"].astype(np.float64).T + head["bias"].astype(np.float64)
     probs = softmax(logits)
     options = [str(x) for x in head["options"]]
-    if len(options) != 2 or options[1] != "涉诈":
+    if len(options) != 2:
         raise SystemExit(f"unexpected head options: {options}")
 
     thresholds = load_thresholds(Path(args.gate_results))

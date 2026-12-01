@@ -1,0 +1,1284 @@
+{
+  "task": "4.1_high + 4.2 head combination (new gold)",
+  "features": "runs/v2/features_highrisk_v2.npz",
+  "head41": {
+    "selection": {
+      "layer": 24,
+      "l2": 0.01,
+      "class_weight": "none",
+      "threshold_41_fpr10": 0.02478269301354885,
+      "dev_metrics": {
+        "layer": 24,
+        "l2": 0.01,
+        "class_weight": "none",
+        "threshold_fpr10": 0.02478269301354885,
+        "dev_recall": 0.9222797927461139,
+        "dev_fpr": 0.09982279976373302
+      }
+    },
+    "grid": [
+      {
+        "layer": 8,
+        "l2": 0.0001,
+        "class_weight": "none",
+        "threshold_fpr10": 0.011614203918725252,
+        "dev_recall": 0.689119170984456,
+        "dev_fpr": 0.09982279976373302
+      },
+      {
+        "layer": 8,
+        "l2": 0.001,
+        "class_weight": "none",
+        "threshold_fpr10": 0.019619900733232498,
+        "dev_recall": 0.8031088082901554,
+        "dev_fpr": 0.09982279976373302
+      },
+      {
+        "layer": 8,
+        "l2": 0.01,
+        "class_weight": "none",
+        "threshold_fpr10": 0.02622626069933176,
+        "dev_recall": 0.8186528497409327,
+        "dev_fpr": 0.09982279976373302
+      },
+      {
+        "layer": 8,
+        "l2": 0.1,
+        "class_weight": "none",
+        "threshold_fpr10": 0.029050713405013084,
+        "dev_recall": 0.8341968911917098,
+        "dev_fpr": 0.09982279976373302
+      },
+      {
+        "layer": 8,
+        "l2": 1.0,
+        "class_weight": "none",
+        "threshold_fpr10": 0.030608835630118847,
+        "dev_recall": 0.7098445595854922,
+        "dev_fpr": 0.09982279976373302
+      },
+      {
+        "layer": 8,
+        "l2": 0.0001,
+        "class_weight": "balanced",
+        "threshold_fpr10": 0.03597003594040871,
+        "dev_recall": 0.694300518134715,
+        "dev_fpr": 0.09982279976373302
+      },
+      {
+        "layer": 8,
+        "l2": 0.001,
+        "class_weight": "balanced",
+        "threshold_fpr10": 0.15813569724559784,
+        "dev_recall": 0.772020725388601,
+        "dev_fpr": 0.09982279976373302
+      },
+      {
+        "layer": 8,
+        "l2": 0.01,
+        "class_weight": "balanced",
+        "threshold_fpr10": 0.3301682025194168,
+        "dev_recall": 0.8031088082901554,
+        "dev_fpr": 0.09982279976373302
+      },
+      {
+        "layer": 8,
+        "l2": 0.1,
+        "class_weight": "balanced",
+        "threshold_fpr10": 0.4131568521261215,
+        "dev_recall": 0.7979274611398963,
+        "dev_fpr": 0.09982279976373302
+      },
+      {
+        "layer": 8,
+        "l2": 1.0,
+        "class_weight": "balanced",
+        "threshold_fpr10": 0.4291091114282608,
+        "dev_recall": 0.8238341968911918,
+        "dev_fpr": 0.09982279976373302
+      },
+      {
+        "layer": 16,
+        "l2": 0.0001,
+        "class_weight": "none",
+        "threshold_fpr10": 0.004247334320098162,
+        "dev_recall": 0.7046632124352331,
+        "dev_fpr": 0.09982279976373302
+      },
+      {
+        "layer": 16,
+        "l2": 0.001,
+        "class_weight": "none",
+        "threshold_fpr10": 0.015175057109445333,
+        "dev_recall": 0.8238341968911918,
+        "dev_fpr": 0.09982279976373302
+      },
+      {
+        "layer": 16,
+        "l2": 0.01,
+        "class_weight": "none",
+        "threshold_fpr10": 0.022679989226162434,
+        "dev_recall": 0.9015544041450777,
+        "dev_fpr": 0.09982279976373302
+      },
+      {
+        "layer": 16,
+        "l2": 0.1,
+        "class_weight": "none",
+        "threshold_fpr10": 0.02824143785983324,
+        "dev_recall": 0.9015544041450777,
+        "dev_fpr": 0.09982279976373302
+      },
+      {
+        "layer": 16,
+        "l2": 1.0,
+        "class_weight": "none",
+        "threshold_fpr10": 0.034277692437171936,
+        "dev_recall": 0.8601036269430051,
+        "dev_fpr": 0.09982279976373302
+      },
+      {
+        "layer": 16,
+        "l2": 0.0001,
+        "class_weight": "balanced",
+        "threshold_fpr10": 0.008742452133446932,
+        "dev_recall": 0.6787564766839378,
+        "dev_fpr": 0.09982279976373302
+      },
+      {
+        "layer": 16,
+        "l2": 0.001,
+        "class_weight": "balanced",
+        "threshold_fpr10": 0.08468078076839447,
+        "dev_recall": 0.7668393782383419,
+        "dev_fpr": 0.09982279976373302
+      },
+      {
+        "layer": 16,
+        "l2": 0.01,
+        "class_weight": "balanced",
+        "threshold_fpr10": 0.2414044439792633,
+        "dev_recall": 0.8134715025906736,
+        "dev_fpr": 0.09982279976373302
+      },
+      {
+        "layer": 16,
+        "l2": 0.1,
+        "class_weight": "balanced",
+        "threshold_fpr10": 0.35462071001529694,
+        "dev_recall": 0.8911917098445595,
+        "dev_fpr": 0.09982279976373302
+      },
+      {
+        "layer": 16,
+        "l2": 1.0,
+        "class_weight": "balanced",
+        "threshold_fpr10": 0.4234260618686676,
+        "dev_recall": 0.9015544041450777,
+        "dev_fpr": 0.09982279976373302
+      },
+      {
+        "layer": 24,
+        "l2": 0.0001,
+        "class_weight": "none",
+        "threshold_fpr10": 0.004977671662345529,
+        "dev_recall": 0.8290155440414507,
+        "dev_fpr": 0.09982279976373302
+      },
+      {
+        "layer": 24,
+        "l2": 0.001,
+        "class_weight": "none",
+        "threshold_fpr10": 0.015589066315442324,
+        "dev_recall": 0.8963730569948186,
+        "dev_fpr": 0.09982279976373302
+      },
+      {
+        "layer": 24,
+        "l2": 0.01,
+        "class_weight": "none",
+        "threshold_fpr10": 0.02478269301354885,
+        "dev_recall": 0.9222797927461139,
+        "dev_fpr": 0.09982279976373302
+      },
+      {
+        "layer": 24,
+        "l2": 0.1,
+        "class_weight": "none",
+        "threshold_fpr10": 0.03055031131953001,
+        "dev_recall": 0.9119170984455959,
+        "dev_fpr": 0.09982279976373302
+      },
+      {
+        "layer": 24,
+        "l2": 1.0,
+        "class_weight": "none",
+        "threshold_fpr10": 0.04118119738996029,
+        "dev_recall": 0.8497409326424871,
+        "dev_fpr": 0.09982279976373302
+      },
+      {
+        "layer": 24,
+        "l2": 0.0001,
+        "class_weight": "balanced",
+        "threshold_fpr10": 0.010581988375633955,
+        "dev_recall": 0.8393782383419689,
+        "dev_fpr": 0.09982279976373302
+      },
+      {
+        "layer": 24,
+        "l2": 0.001,
+        "class_weight": "balanced",
+        "threshold_fpr10": 0.08451461419463158,
+        "dev_recall": 0.8808290155440415,
+        "dev_fpr": 0.09982279976373302
+      },
+      {
+        "layer": 24,
+        "l2": 0.01,
+        "class_weight": "balanced",
+        "threshold_fpr10": 0.25592517852783203,
+        "dev_recall": 0.9015544041450777,
+        "dev_fpr": 0.09982279976373302
+      },
+      {
+        "layer": 24,
+        "l2": 0.1,
+        "class_weight": "balanced",
+        "threshold_fpr10": 0.3837524950504303,
+        "dev_recall": 0.9119170984455959,
+        "dev_fpr": 0.09982279976373302
+      },
+      {
+        "layer": 24,
+        "l2": 1.0,
+        "class_weight": "balanced",
+        "threshold_fpr10": 0.44032134115695953,
+        "dev_recall": 0.8963730569948186,
+        "dev_fpr": 0.09982279976373302
+      },
+      {
+        "layer": 32,
+        "l2": 0.0001,
+        "class_weight": "none",
+        "threshold_fpr10": 0.006037482293322682,
+        "dev_recall": 0.7772020725388601,
+        "dev_fpr": 0.09982279976373302
+      },
+      {
+        "layer": 32,
+        "l2": 0.001,
+        "class_weight": "none",
+        "threshold_fpr10": 0.016586600802838802,
+        "dev_recall": 0.8290155440414507,
+        "dev_fpr": 0.09982279976373302
+      },
+      {
+        "layer": 32,
+        "l2": 0.01,
+        "class_weight": "none",
+        "threshold_fpr10": 0.024651814252138138,
+        "dev_recall": 0.8756476683937824,
+        "dev_fpr": 0.09982279976373302
+      },
+      {
+        "layer": 32,
+        "l2": 0.1,
+        "class_weight": "none",
+        "threshold_fpr10": 0.028390993364155293,
+        "dev_recall": 0.8911917098445595,
+        "dev_fpr": 0.09982279976373302
+      },
+      {
+        "layer": 32,
+        "l2": 1.0,
+        "class_weight": "none",
+        "threshold_fpr10": 0.03717854432761669,
+        "dev_recall": 0.8601036269430051,
+        "dev_fpr": 0.09982279976373302
+      },
+      {
+        "layer": 32,
+        "l2": 0.0001,
+        "class_weight": "balanced",
+        "threshold_fpr10": 0.006685841828584671,
+        "dev_recall": 0.7564766839378239,
+        "dev_fpr": 0.09982279976373302
+      },
+      {
+        "layer": 32,
+        "l2": 0.001,
+        "class_weight": "balanced",
+        "threshold_fpr10": 0.08999976143240929,
+        "dev_recall": 0.8341968911917098,
+        "dev_fpr": 0.09982279976373302
+      },
+      {
+        "layer": 32,
+        "l2": 0.01,
+        "class_weight": "balanced",
+        "threshold_fpr10": 0.2519419714808464,
+        "dev_recall": 0.8601036269430051,
+        "dev_fpr": 0.09982279976373302
+      },
+      {
+        "layer": 32,
+        "l2": 0.1,
+        "class_weight": "balanced",
+        "threshold_fpr10": 0.36070771515369415,
+        "dev_recall": 0.9067357512953368,
+        "dev_fpr": 0.09982279976373302
+      },
+      {
+        "layer": 32,
+        "l2": 1.0,
+        "class_weight": "balanced",
+        "threshold_fpr10": 0.4281263053417206,
+        "dev_recall": 0.8911917098445595,
+        "dev_fpr": 0.09982279976373302
+      }
+    ],
+    "eval": {
+      "dev": {
+        "n": 2548,
+        "support": {
+          "高风险": 855,
+          "非高风险": 1693
+        },
+        "confusion": {
+          "tp": 690,
+          "fn": 165,
+          "fp": 169,
+          "tn": 1524
+        },
+        "recall": 0.8070175438596491,
+        "fpr": 0.09982279976373302,
+        "balanced_accuracy": 0.853597372047958,
+        "by_type": {
+          "4.2_fraud": {
+            "n": 662,
+            "recall": 0.7734138972809668
+          },
+          "4.1_high": {
+            "n": 193,
+            "recall": 0.9222797927461139
+          }
+        },
+        "by_cohort": {
+          "human_highrisk_1101_1116": {
+            "n": 834,
+            "recall": 0.8057553956834532,
+            "fpr": null
+          },
+          "human_hq_match_1103-1113": {
+            "n": 1714,
+            "recall": 0.8571428571428571,
+            "fpr": 0.09982279976373302
+          }
+        }
+      },
+      "gate": {
+        "n": 1204,
+        "support": {
+          "高风险": 498,
+          "非高风险": 706
+        },
+        "confusion": {
+          "tp": 393,
+          "fn": 105,
+          "fp": 51,
+          "tn": 655
+        },
+        "recall": 0.7891566265060241,
+        "fpr": 0.07223796033994334,
+        "balanced_accuracy": 0.8584593330830403,
+        "by_type": {
+          "4.2_fraud": {
+            "n": 371,
+            "recall": 0.7439353099730458
+          },
+          "4.1_high": {
+            "n": 127,
+            "recall": 0.9212598425196851
+          }
+        },
+        "by_cohort": {
+          "human_highrisk_1101_1116": {
+            "n": 489,
+            "recall": 0.7852760736196319,
+            "fpr": null
+          },
+          "human_hq_match_1103-1113": {
+            "n": 715,
+            "recall": 1.0,
+            "fpr": 0.07223796033994334
+          }
+        }
+      },
+      "external": {
+        "n": 2088,
+        "support": {
+          "高风险": 93,
+          "非高风险": 1995
+        },
+        "confusion": {
+          "tp": 77,
+          "fn": 16,
+          "fp": 170,
+          "tn": 1825
+        },
+        "recall": 0.8279569892473119,
+        "fpr": 0.08521303258145363,
+        "balanced_accuracy": 0.8713719783329291,
+        "by_type": {
+          "4.2_fraud": {
+            "n": 69,
+            "recall": 0.8115942028985508
+          },
+          "4.1_high": {
+            "n": 24,
+            "recall": 0.875
+          }
+        },
+        "by_cohort": {
+          "human_highrisk_1101_1116": {
+            "n": 75,
+            "recall": 0.84,
+            "fpr": null
+          },
+          "human_hq_match_1115-1125": {
+            "n": 2013,
+            "recall": 0.7777777777777778,
+            "fpr": 0.08521303258145363
+          }
+        }
+      }
+    }
+  },
+  "head42": {
+    "selection": {
+      "layer": 32,
+      "l2": 0.01,
+      "class_weight": "balanced",
+      "threshold_42_fpr10": 0.527224600315094,
+      "dev_metrics": {
+        "layer": 32,
+        "l2": 0.01,
+        "class_weight": "balanced",
+        "threshold_fpr10": 0.527224600315094,
+        "dev_recall": 0.8353474320241692,
+        "dev_fpr": 0.09968186638388123
+      }
+    },
+    "grid": [
+      {
+        "layer": 8,
+        "l2": 0.0001,
+        "class_weight": "none",
+        "threshold_fpr10": 0.14184799790382385,
+        "dev_recall": 0.6676737160120846,
+        "dev_fpr": 0.09968186638388123
+      },
+      {
+        "layer": 8,
+        "l2": 0.001,
+        "class_weight": "none",
+        "threshold_fpr10": 0.15761864185333252,
+        "dev_recall": 0.6797583081570997,
+        "dev_fpr": 0.09968186638388123
+      },
+      {
+        "layer": 8,
+        "l2": 0.01,
+        "class_weight": "none",
+        "threshold_fpr10": 0.15249041467905045,
+        "dev_recall": 0.6722054380664653,
+        "dev_fpr": 0.09968186638388123
+      },
+      {
+        "layer": 8,
+        "l2": 0.1,
+        "class_weight": "none",
+        "threshold_fpr10": 0.14501574635505676,
+        "dev_recall": 0.6676737160120846,
+        "dev_fpr": 0.09968186638388123
+      },
+      {
+        "layer": 8,
+        "l2": 1.0,
+        "class_weight": "none",
+        "threshold_fpr10": 0.13529453426599503,
+        "dev_recall": 0.6178247734138973,
+        "dev_fpr": 0.09968186638388123
+      },
+      {
+        "layer": 8,
+        "l2": 0.0001,
+        "class_weight": "balanced",
+        "threshold_fpr10": 0.6564050018787384,
+        "dev_recall": 0.6329305135951662,
+        "dev_fpr": 0.09968186638388123
+      },
+      {
+        "layer": 8,
+        "l2": 0.001,
+        "class_weight": "balanced",
+        "threshold_fpr10": 0.6369927525520325,
+        "dev_recall": 0.6631419939577039,
+        "dev_fpr": 0.09968186638388123
+      },
+      {
+        "layer": 8,
+        "l2": 0.01,
+        "class_weight": "balanced",
+        "threshold_fpr10": 0.6523097157478333,
+        "dev_recall": 0.6812688821752266,
+        "dev_fpr": 0.09968186638388123
+      },
+      {
+        "layer": 8,
+        "l2": 0.1,
+        "class_weight": "balanced",
+        "threshold_fpr10": 0.6385446190834045,
+        "dev_recall": 0.6782477341389728,
+        "dev_fpr": 0.09968186638388123
+      },
+      {
+        "layer": 8,
+        "l2": 1.0,
+        "class_weight": "balanced",
+        "threshold_fpr10": 0.6249607503414154,
+        "dev_recall": 0.648036253776435,
+        "dev_fpr": 0.09968186638388123
+      },
+      {
+        "layer": 16,
+        "l2": 0.0001,
+        "class_weight": "none",
+        "threshold_fpr10": 0.06251636892557144,
+        "dev_recall": 0.7537764350453172,
+        "dev_fpr": 0.09968186638388123
+      },
+      {
+        "layer": 16,
+        "l2": 0.001,
+        "class_weight": "none",
+        "threshold_fpr10": 0.10389336198568344,
+        "dev_recall": 0.7598187311178247,
+        "dev_fpr": 0.09968186638388123
+      },
+      {
+        "layer": 16,
+        "l2": 0.01,
+        "class_weight": "none",
+        "threshold_fpr10": 0.14161424338817596,
+        "dev_recall": 0.7522658610271903,
+        "dev_fpr": 0.09968186638388123
+      },
+      {
+        "layer": 16,
+        "l2": 0.1,
+        "class_weight": "none",
+        "threshold_fpr10": 0.15817702561616898,
+        "dev_recall": 0.729607250755287,
+        "dev_fpr": 0.09968186638388123
+      },
+      {
+        "layer": 16,
+        "l2": 1.0,
+        "class_weight": "none",
+        "threshold_fpr10": 0.16214392334222794,
+        "dev_recall": 0.6676737160120846,
+        "dev_fpr": 0.09968186638388123
+      },
+      {
+        "layer": 16,
+        "l2": 0.0001,
+        "class_weight": "balanced",
+        "threshold_fpr10": 0.29212620854377747,
+        "dev_recall": 0.7537764350453172,
+        "dev_fpr": 0.09968186638388123
+      },
+      {
+        "layer": 16,
+        "l2": 0.001,
+        "class_weight": "balanced",
+        "threshold_fpr10": 0.4748789370059967,
+        "dev_recall": 0.7507552870090635,
+        "dev_fpr": 0.09968186638388123
+      },
+      {
+        "layer": 16,
+        "l2": 0.01,
+        "class_weight": "balanced",
+        "threshold_fpr10": 0.5860773622989655,
+        "dev_recall": 0.7552870090634441,
+        "dev_fpr": 0.09968186638388123
+      },
+      {
+        "layer": 16,
+        "l2": 0.1,
+        "class_weight": "balanced",
+        "threshold_fpr10": 0.6410769522190094,
+        "dev_recall": 0.743202416918429,
+        "dev_fpr": 0.09968186638388123
+      },
+      {
+        "layer": 16,
+        "l2": 1.0,
+        "class_weight": "balanced",
+        "threshold_fpr10": 0.6744515895843506,
+        "dev_recall": 0.6812688821752266,
+        "dev_fpr": 0.09968186638388123
+      },
+      {
+        "layer": 24,
+        "l2": 0.0001,
+        "class_weight": "none",
+        "threshold_fpr10": 0.08615097403526306,
+        "dev_recall": 0.7673716012084593,
+        "dev_fpr": 0.09968186638388123
+      },
+      {
+        "layer": 24,
+        "l2": 0.001,
+        "class_weight": "none",
+        "threshold_fpr10": 0.11527617275714874,
+        "dev_recall": 0.7885196374622356,
+        "dev_fpr": 0.09968186638388123
+      },
+      {
+        "layer": 24,
+        "l2": 0.01,
+        "class_weight": "none",
+        "threshold_fpr10": 0.1439889445900917,
+        "dev_recall": 0.7809667673716012,
+        "dev_fpr": 0.09968186638388123
+      },
+      {
+        "layer": 24,
+        "l2": 0.1,
+        "class_weight": "none",
+        "threshold_fpr10": 0.15262286365032196,
+        "dev_recall": 0.7583081570996979,
+        "dev_fpr": 0.09968186638388123
+      },
+      {
+        "layer": 24,
+        "l2": 1.0,
+        "class_weight": "none",
+        "threshold_fpr10": 0.15693128108978271,
+        "dev_recall": 0.729607250755287,
+        "dev_fpr": 0.09968186638388123
+      },
+      {
+        "layer": 24,
+        "l2": 0.0001,
+        "class_weight": "balanced",
+        "threshold_fpr10": 0.3553040474653244,
+        "dev_recall": 0.7749244712990937,
+        "dev_fpr": 0.09968186638388123
+      },
+      {
+        "layer": 24,
+        "l2": 0.001,
+        "class_weight": "balanced",
+        "threshold_fpr10": 0.45125730335712433,
+        "dev_recall": 0.8111782477341389,
+        "dev_fpr": 0.09968186638388123
+      },
+      {
+        "layer": 24,
+        "l2": 0.01,
+        "class_weight": "balanced",
+        "threshold_fpr10": 0.6058386862277985,
+        "dev_recall": 0.7885196374622356,
+        "dev_fpr": 0.09968186638388123
+      },
+      {
+        "layer": 24,
+        "l2": 0.1,
+        "class_weight": "balanced",
+        "threshold_fpr10": 0.6443651616573334,
+        "dev_recall": 0.7854984894259819,
+        "dev_fpr": 0.09968186638388123
+      },
+      {
+        "layer": 24,
+        "l2": 1.0,
+        "class_weight": "balanced",
+        "threshold_fpr10": 0.6667710840702057,
+        "dev_recall": 0.7356495468277946,
+        "dev_fpr": 0.09968186638388123
+      },
+      {
+        "layer": 32,
+        "l2": 0.0001,
+        "class_weight": "none",
+        "threshold_fpr10": 0.07658636197447777,
+        "dev_recall": 0.7552870090634441,
+        "dev_fpr": 0.09968186638388123
+      },
+      {
+        "layer": 32,
+        "l2": 0.001,
+        "class_weight": "none",
+        "threshold_fpr10": 0.08937117829918861,
+        "dev_recall": 0.823262839879154,
+        "dev_fpr": 0.09968186638388123
+      },
+      {
+        "layer": 32,
+        "l2": 0.01,
+        "class_weight": "none",
+        "threshold_fpr10": 0.12291475012898445,
+        "dev_recall": 0.824773413897281,
+        "dev_fpr": 0.09968186638388123
+      },
+      {
+        "layer": 32,
+        "l2": 0.1,
+        "class_weight": "none",
+        "threshold_fpr10": 0.14962469786405563,
+        "dev_recall": 0.7824773413897281,
+        "dev_fpr": 0.09968186638388123
+      },
+      {
+        "layer": 32,
+        "l2": 1.0,
+        "class_weight": "none",
+        "threshold_fpr10": 0.1549220234155655,
+        "dev_recall": 0.716012084592145,
+        "dev_fpr": 0.09968186638388123
+      },
+      {
+        "layer": 32,
+        "l2": 0.0001,
+        "class_weight": "balanced",
+        "threshold_fpr10": 0.35000477731227875,
+        "dev_recall": 0.729607250755287,
+        "dev_fpr": 0.09968186638388123
+      },
+      {
+        "layer": 32,
+        "l2": 0.001,
+        "class_weight": "balanced",
+        "threshold_fpr10": 0.3895430564880371,
+        "dev_recall": 0.7945619335347432,
+        "dev_fpr": 0.09968186638388123
+      },
+      {
+        "layer": 32,
+        "l2": 0.01,
+        "class_weight": "balanced",
+        "threshold_fpr10": 0.527224600315094,
+        "dev_recall": 0.8353474320241692,
+        "dev_fpr": 0.09968186638388123
+      },
+      {
+        "layer": 32,
+        "l2": 0.1,
+        "class_weight": "balanced",
+        "threshold_fpr10": 0.6070262491703033,
+        "dev_recall": 0.8051359516616314,
+        "dev_fpr": 0.09968186638388123
+      },
+      {
+        "layer": 32,
+        "l2": 1.0,
+        "class_weight": "balanced",
+        "threshold_fpr10": 0.6624580323696136,
+        "dev_recall": 0.7311178247734139,
+        "dev_fpr": 0.09968186638388123
+      }
+    ],
+    "eval": {
+      "dev": {
+        "n": 2548,
+        "support": {
+          "高风险": 855,
+          "非高风险": 1693
+        },
+        "confusion": {
+          "tp": 630,
+          "fn": 225,
+          "fp": 111,
+          "tn": 1582
+        },
+        "recall": 0.7368421052631579,
+        "fpr": 0.06556408741878322,
+        "balanced_accuracy": 0.8356390089221872,
+        "by_type": {
+          "4.2_fraud": {
+            "n": 662,
+            "recall": 0.8353474320241692
+          },
+          "4.1_high": {
+            "n": 193,
+            "recall": 0.39896373056994816
+          }
+        },
+        "by_cohort": {
+          "human_highrisk_1101_1116": {
+            "n": 834,
+            "recall": 0.7422062350119905,
+            "fpr": null
+          },
+          "human_hq_match_1103-1113": {
+            "n": 1714,
+            "recall": 0.5238095238095238,
+            "fpr": 0.06556408741878322
+          }
+        }
+      },
+      "gate": {
+        "n": 1204,
+        "support": {
+          "高风险": 498,
+          "非高风险": 706
+        },
+        "confusion": {
+          "tp": 374,
+          "fn": 124,
+          "fp": 19,
+          "tn": 687
+        },
+        "recall": 0.751004016064257,
+        "fpr": 0.026912181303116147,
+        "balanced_accuracy": 0.8620459173805705,
+        "by_type": {
+          "4.2_fraud": {
+            "n": 371,
+            "recall": 0.8355795148247979
+          },
+          "4.1_high": {
+            "n": 127,
+            "recall": 0.5039370078740157
+          }
+        },
+        "by_cohort": {
+          "human_highrisk_1101_1116": {
+            "n": 489,
+            "recall": 0.7566462167689162,
+            "fpr": null
+          },
+          "human_hq_match_1103-1113": {
+            "n": 715,
+            "recall": 0.4444444444444444,
+            "fpr": 0.026912181303116147
+          }
+        }
+      },
+      "external": {
+        "n": 2088,
+        "support": {
+          "高风险": 93,
+          "非高风险": 1995
+        },
+        "confusion": {
+          "tp": 68,
+          "fn": 25,
+          "fp": 103,
+          "tn": 1892
+        },
+        "recall": 0.7311827956989247,
+        "fpr": 0.05162907268170426,
+        "balanced_accuracy": 0.8397768615086103,
+        "by_type": {
+          "4.2_fraud": {
+            "n": 69,
+            "recall": 0.8405797101449275
+          },
+          "4.1_high": {
+            "n": 24,
+            "recall": 0.4166666666666667
+          }
+        },
+        "by_cohort": {
+          "human_highrisk_1101_1116": {
+            "n": 75,
+            "recall": 0.7733333333333333,
+            "fpr": null
+          },
+          "human_hq_match_1115-1125": {
+            "n": 2013,
+            "recall": 0.5555555555555556,
+            "fpr": 0.05162907268170426
+          }
+        }
+      }
+    }
+  },
+  "or_unconstrained": {
+    "thresholds": {
+      "t41": 0.02478269301354885,
+      "t42": 0.527224600315094
+    },
+    "eval": {
+      "dev": {
+        "n": 2548,
+        "support": {
+          "高风险": 855,
+          "非高风险": 1693
+        },
+        "confusion": {
+          "tp": 806,
+          "fn": 49,
+          "fp": 227,
+          "tn": 1466
+        },
+        "recall": 0.9426900584795321,
+        "fpr": 0.1340815121086828,
+        "balanced_accuracy": 0.9043042731854247,
+        "by_type": {
+          "4.2_fraud": {
+            "n": 662,
+            "recall": 0.9425981873111783
+          },
+          "4.1_high": {
+            "n": 193,
+            "recall": 0.9430051813471503
+          }
+        },
+        "by_cohort": {
+          "human_highrisk_1101_1116": {
+            "n": 834,
+            "recall": 0.9424460431654677,
+            "fpr": null
+          },
+          "human_hq_match_1103-1113": {
+            "n": 1714,
+            "recall": 0.9523809523809523,
+            "fpr": 0.1340815121086828
+          }
+        }
+      },
+      "gate": {
+        "n": 1204,
+        "support": {
+          "高风险": 498,
+          "非高风险": 706
+        },
+        "confusion": {
+          "tp": 469,
+          "fn": 29,
+          "fp": 63,
+          "tn": 643
+        },
+        "recall": 0.9417670682730924,
+        "fpr": 0.08923512747875353,
+        "balanced_accuracy": 0.9262659703971694,
+        "by_type": {
+          "4.2_fraud": {
+            "n": 371,
+            "recall": 0.9353099730458221
+          },
+          "4.1_high": {
+            "n": 127,
+            "recall": 0.9606299212598425
+          }
+        },
+        "by_cohort": {
+          "human_highrisk_1101_1116": {
+            "n": 489,
+            "recall": 0.9406952965235174,
+            "fpr": null
+          },
+          "human_hq_match_1103-1113": {
+            "n": 715,
+            "recall": 1.0,
+            "fpr": 0.08923512747875353
+          }
+        }
+      },
+      "external": {
+        "n": 2088,
+        "support": {
+          "高风险": 93,
+          "非高风险": 1995
+        },
+        "confusion": {
+          "tp": 86,
+          "fn": 7,
+          "fp": 226,
+          "tn": 1769
+        },
+        "recall": 0.9247311827956989,
+        "fpr": 0.11328320802005012,
+        "balanced_accuracy": 0.9057239873878244,
+        "by_type": {
+          "4.2_fraud": {
+            "n": 69,
+            "recall": 0.927536231884058
+          },
+          "4.1_high": {
+            "n": 24,
+            "recall": 0.9166666666666666
+          }
+        },
+        "by_cohort": {
+          "human_highrisk_1101_1116": {
+            "n": 75,
+            "recall": 0.9333333333333333,
+            "fpr": null
+          },
+          "human_hq_match_1115-1125": {
+            "n": 2013,
+            "recall": 0.8888888888888888,
+            "fpr": 0.11328320802005012
+          }
+        }
+      }
+    }
+  },
+  "joint_max": {
+    "threshold": 0.3379686027765274,
+    "eval": {
+      "dev": {
+        "n": 2548,
+        "support": {
+          "高风险": 855,
+          "非高风险": 1693
+        },
+        "confusion": {
+          "tp": 730,
+          "fn": 125,
+          "fp": 169,
+          "tn": 1524
+        },
+        "recall": 0.8538011695906432,
+        "fpr": 0.09982279976373302,
+        "balanced_accuracy": 0.8769891849134551,
+        "by_type": {
+          "4.2_fraud": {
+            "n": 662,
+            "recall": 0.9003021148036254
+          },
+          "4.1_high": {
+            "n": 193,
+            "recall": 0.694300518134715
+          }
+        },
+        "by_cohort": {
+          "human_highrisk_1101_1116": {
+            "n": 834,
+            "recall": 0.8513189448441247,
+            "fpr": null
+          },
+          "human_hq_match_1103-1113": {
+            "n": 1714,
+            "recall": 0.9523809523809523,
+            "fpr": 0.09982279976373302
+          }
+        }
+      },
+      "gate": {
+        "n": 1204,
+        "support": {
+          "高风险": 498,
+          "非高风险": 706
+        },
+        "confusion": {
+          "tp": 433,
+          "fn": 65,
+          "fp": 46,
+          "tn": 660
+        },
+        "recall": 0.8694779116465864,
+        "fpr": 0.06515580736543909,
+        "balanced_accuracy": 0.9021610521405736,
+        "by_type": {
+          "4.2_fraud": {
+            "n": 371,
+            "recall": 0.9083557951482479
+          },
+          "4.1_high": {
+            "n": 127,
+            "recall": 0.7559055118110236
+          }
+        },
+        "by_cohort": {
+          "human_highrisk_1101_1116": {
+            "n": 489,
+            "recall": 0.8711656441717791,
+            "fpr": null
+          },
+          "human_hq_match_1103-1113": {
+            "n": 715,
+            "recall": 0.7777777777777778,
+            "fpr": 0.06515580736543909
+          }
+        }
+      },
+      "external": {
+        "n": 2088,
+        "support": {
+          "高风险": 93,
+          "非高风险": 1995
+        },
+        "confusion": {
+          "tp": 76,
+          "fn": 17,
+          "fp": 180,
+          "tn": 1815
+        },
+        "recall": 0.8172043010752689,
+        "fpr": 0.09022556390977443,
+        "balanced_accuracy": 0.8634893685827472,
+        "by_type": {
+          "4.2_fraud": {
+            "n": 69,
+            "recall": 0.8985507246376812
+          },
+          "4.1_high": {
+            "n": 24,
+            "recall": 0.5833333333333334
+          }
+        },
+        "by_cohort": {
+          "human_highrisk_1101_1116": {
+            "n": 75,
+            "recall": 0.84,
+            "fpr": null
+          },
+          "human_hq_match_1115-1125": {
+            "n": 2013,
+            "recall": 0.7222222222222222,
+            "fpr": 0.09022556390977443
+          }
+        }
+      }
+    }
+  },
+  "joint_grid": {
+    "thresholds": {
+      "t41": 0.054540789687532495,
+      "t42": 0.48481718493922304
+    },
+    "dev_selected": {
+      "recall": 0.9087719298245615,
+      "fpr": 0.09982279976373302
+    },
+    "eval": {
+      "dev": {
+        "n": 2548,
+        "support": {
+          "高风险": 855,
+          "非高风险": 1693
+        },
+        "confusion": {
+          "tp": 777,
+          "fn": 78,
+          "fp": 169,
+          "tn": 1524
+        },
+        "recall": 0.9087719298245615,
+        "fpr": 0.09982279976373302,
+        "balanced_accuracy": 0.9044745650304142,
+        "by_type": {
+          "4.2_fraud": {
+            "n": 662,
+            "recall": 0.9123867069486404
+          },
+          "4.1_high": {
+            "n": 193,
+            "recall": 0.8963730569948186
+          }
+        },
+        "by_cohort": {
+          "human_highrisk_1101_1116": {
+            "n": 834,
+            "recall": 0.907673860911271,
+            "fpr": null
+          },
+          "human_hq_match_1103-1113": {
+            "n": 1714,
+            "recall": 0.9523809523809523,
+            "fpr": 0.09982279976373302
+          }
+        }
+      },
+      "gate": {
+        "n": 1204,
+        "support": {
+          "高风险": 498,
+          "非高风险": 706
+        },
+        "confusion": {
+          "tp": 453,
+          "fn": 45,
+          "fp": 42,
+          "tn": 664
+        },
+        "recall": 0.9096385542168675,
+        "fpr": 0.059490084985835696,
+        "balanced_accuracy": 0.9250742346155159,
+        "by_type": {
+          "4.2_fraud": {
+            "n": 371,
+            "recall": 0.9056603773584906
+          },
+          "4.1_high": {
+            "n": 127,
+            "recall": 0.9212598425196851
+          }
+        },
+        "by_cohort": {
+          "human_highrisk_1101_1116": {
+            "n": 489,
+            "recall": 0.9079754601226994,
+            "fpr": null
+          },
+          "human_hq_match_1103-1113": {
+            "n": 715,
+            "recall": 1.0,
+            "fpr": 0.059490084985835696
+          }
+        }
+      },
+      "external": {
+        "n": 2088,
+        "support": {
+          "高风险": 93,
+          "非高风险": 1995
+        },
+        "confusion": {
+          "tp": 81,
+          "fn": 12,
+          "fp": 174,
+          "tn": 1821
+        },
+        "recall": 0.8709677419354839,
+        "fpr": 0.08721804511278196,
+        "balanced_accuracy": 0.891874848411351,
+        "by_type": {
+          "4.2_fraud": {
+            "n": 69,
+            "recall": 0.8840579710144928
+          },
+          "4.1_high": {
+            "n": 24,
+            "recall": 0.8333333333333334
+          }
+        },
+        "by_cohort": {
+          "human_highrisk_1101_1116": {
+            "n": 75,
+            "recall": 0.88,
+            "fpr": null
+          },
+          "human_hq_match_1115-1125": {
+            "n": 2013,
+            "recall": 0.8333333333333334,
+            "fpr": 0.08721804511278196
+          }
+        }
+      }
+    }
+  },
+  "criteria": {
+    "dev_combined_fpr_le_0.10": true,
+    "gate_recall_ge_0.90": true,
+    "external_recall_ge_0.90": false
+  }
+}

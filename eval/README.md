@@ -77,6 +77,7 @@
 - `runs/m0.5/report.md`：由 `eval/report.py` 渲染的最终报告。
 - `assets/0729复核人工确认数据_v2.csv`：0729 人工数据的 v2 重标（`is_violation` / `is_fraud` / `risk_level` / `scene_category`）。
 - `assets/复核数据_v2.csv`：**当前 v2 主数据集，9381 条**，三个 cohort：`human_0729` 1447、`agent_1022` 6353、`human_cq_normal` 1581；`cohort` / `source_file` / `label_source` 保留来源。
+- `assets/复核数据_hq_gold.csv`：**高质量数据集人工金标（2026-12-01 口径）**，29,905 条（30,670 原始去重后）。来源为 `高质量数据集.csv` 的 4 个 `*_match_result.csv`（26,571 条）+ `CQ_highrisk_level_1101-1116.csv`（3,334 条，业务确认人工金标；源导出仅 `cq_agent_*`，原始字段保留为 `old_*`，`gold_status=human_gold_confirmed`）。分布：合规 14,635 / 低风险 11,651 / 中风险 79 / 高风险 3,540（4.2 2,676 + 4.1 高 864）；`is_fraud=1` 2,676。`*_unmatch_result.csv` 仍不是金标。生成脚本 `eval/import_hq_gold.py`，统计 `runs/hq_gold/summary.json`；与 `复核数据_v2.csv` 有 3,763 个 ID 重叠（高风险 49、4.2 28），合并时必须去重。
 - `assets/复核数据_v2.pre_human1022.bak.csv`：并入 10.22 人批复核与重庆正常数据之前的 7800 条备份。
 - `assets/复核数据_v2.pre_specreview.bak.csv`：242 条专项复核回填之前的备份。
 - `runs/labels_v2/summary.json` / `review_queue.csv`：0729 cohort 的标签分布与历史 135 条待复核队列（已完成）。
@@ -94,9 +95,58 @@
 - `runs/v2/features_binary.npz`：v2 全量特征（9381×4×2560，最后一 token，层 8/16/24/32）。
 - `runs/v2/probe/`：v2 probe 网格、选中头与全量预测（`predictions.jsonl`）。
 - `runs/v2/report.md` / `runs/v2/gate_results.json`：由 `eval/report_v2.py` 生成的 v2 probe 主门禁、FPR5/FPR10 操作点、与 v1 配对比较及错误分析。
-- `runs/external_cq/`：重庆行业卡外部批次汇总（`summary_by_file.csv` / `summary_scene_long.csv`）、去重后的外部正常集 `normal_1030.jsonl`、时间外推池 `forward_1103_1113.jsonl`、冻结 probe 打分结果（`normal_1030/`、`normal_1030_unmatch/`、`forward_1103_1113/`）、外部复核工作簿 `review_queue_external.xlsx`、抽样复核 `review_sample.xlsx`、已确认正例 `confirmed_positive.csv`、抽样计划 `sampling_plan.csv`、标签策略 `labeling_policy.md` 与复评报告 `report.md`；打分脚本为 `eval/score_external.py`。
+- `runs/external_cq/`：重庆行业卡外部批次汇总（`summary_by_file.csv` / `summary_scene_long.csv`）、去重后的外部正常集 `normal_1030.jsonl`、时间外推池 `forward_1103_1113.jsonl`、冻结 probe 打分结果（`normal_1030/`、`normal_1030_unmatch/`、`forward_1103_1113/`）、外部复核工作簿 `review_queue_external.xlsx`、抽样复核 `review_sample.xlsx`、已确认正例 `confirmed_positive.csv`、抽样计划 `sampling_plan.csv`、抽样噪声估计 `sample_noise_estimates.csv`、贷款/顶名规则复核 `loan_recheck.md` / `loan_recheck.csv`、最终外部标签 `labels_external_final.csv`、待定 105 条 `pending_105.csv`、时间外推结果 `forward_eval.json`、合并外部正例 recall `combined_recall.json`、最终状态汇总 `final_state.json`、FPR10 主操作点决策 `fpr10_operating_point.md`、成本曲线 `fpr10_cost_curve.csv`、影子运行方案 `shadow_run_protocol.md`、影子运行数据 `shadow_1101_1116.jsonl` 与输出 `shadow_1101_1116/`（`initial_results.md`、`review.xlsx`、`shadow_summary.json`、`flagged.csv`、`unflagged_sample.csv`）、20261115-1125 匹配批次 `match_1115_1125.jsonl` 与输出 `match_1115_1125/`、标签策略 `labeling_policy.md` 与复评报告 `report.md`；打分脚本为 `eval/score_external.py`。
 - `eval/external_labels.py`：解析外部 `CQ_Agent_res`（违规/涉诈 + 风险 + 场景/子类），并生成仅供复核参考的 v2 建议标签。
 - `eval/make_external_review_workbook.py`：由外部 JSONL 与冻结 probe 预测生成复核工作簿（agent 涉诈 / 正常冲突 / 旧涉诈-agent 正常三个队列）。
 - `eval/plan_external_review.py`：生成已确认正例、按场景分层抽样计划（88/193）与抽样汇总。
 - `eval/make_external_sample_workbook.py`：把抽样清单渲染成人工复核工作簿。
-- `eval/apply_external_sample.py`：读取填好的抽样复核结论，按场景估计 precision/Wilson CI，并按「点估计≥0.90 且下界≥0.70」自动采纳该场景剩余行，产出 `labels_external_final.csv`。
+- `eval/apply_external_sample.py`：读取填好的抽样复核结论（CSV/XLSX，支持 GBK），支持 `--overrides` 按审计文件覆盖个别结论；按场景估计 precision/Wilson CI，并按「点估计≥0.90 且下界≥0.70」自动采纳该场景剩余行，产出 `labels_external_final.csv`。
+- `eval/eval_external_forward.py`：只用已决定标签，在 11-04..11-13 时间外推集上计算冻结 probe 的 recall/TNR 与 Wilson CI，输出 `forward_eval.json`；未决 agent 涉诈行排除。
+- `eval/make_shadow_workbook.py`：把 2026-11-01..11-16 高风险影子数据的冻结打分渲染成复核工作簿（已标记全量 + 未标记随机 200 条 FN 审计），并输出 `shadow_summary.json`。
+- `eval/shadow_monitor.py`：读取填好的影子复核工作簿，按已标记复核和未标记抽样外推，输出 precision、estimated recall 与 `monitor.json`。
+- `eval/run_shadow.py`：影子运行一键管线（CSV → goldens → v2 特征 → 冻结打分 → 复核工作簿），用于后续批次。
+- `eval/eval_labeled_batch.py`：对带标签的外部批次（如 1115-1125 匹配集）按冻结阈值计算 recall/TNR/CI 与 FN，输出 `eval.json`。
+- `eval/task_highrisk.py`：高风险任务（`risk_level=高风险`，含 4.1 高风险）的 prompt/rubric。
+- `eval/probe_highrisk.py`：高风险线性头；dev 非高风险 FPR≤10% 校准阈值、gate 只评一次，输出 `runs/v2/probe_highrisk/` 与 `runs/v2/gate_results_highrisk.json`。
+- `eval/eval_stratified.py`：分层/加权评估，支持 `--stratum-col`、`--weights`、按日期/簇 bootstrap 与 Wilson CI，阈值从 gate JSON 读取。
+- `eval/probe_41high.py`：专用 4.1 高风险头；与 4.2 头 OR 组合，阈值 dev FPR≤10% 校准，产出 `runs/v2/probe_41high/` 与 `runs/v2/gate_results_41high.json`。
+- `eval_v2/goldens_highrisk.jsonl`：9,381 条高风险 goldens（高 1,285 / 非高 8,096）。
+- `runs/v2/features_highrisk.npz`、`runs/v2/probe_highrisk/`、`runs/v2/gate_results_highrisk.json`、`runs/v2/highrisk_report.md`、`runs/v2/highrisk_stratified.json`：高风险头与首版评估。
+- `eval/build_highrisk_gold.py` / `eval_v2/goldens_highrisk_v2.jsonl` / `runs/v2/highrisk_gold_split.json`：2026-12-01 重建的高风险任务数据（35,427 条；cal 29,587 / dev 2,548 / gate 1,204 / external 2,088；高风险 4,775 = 4.2 3,566 + 4.1高 1,209；时间 + 近重复簇；external 为 11/15–11/25 时间外推）。
+- `eval/merge_feature_shards.py` / `runs/v2/features_highrisk_v2.npz`：高分片并行提特征后的合并产物。
+- `eval/report_highrisk.py` / `runs/v2/gate_results_highrisk_v2.json` / `runs/v2/report_highrisk_v2.md`：重建后的高风险 probe 报告，gate/external 与 4.2/4.1 分开报告。结果：layer 32 / L2 0.01 / cw none；gate @FPR10 recall 0.890（4.2 0.898 / 4.1高 0.866），external 0.892（4.2 0.928 / 4.1高 0.792）；gate recall 差 1.0pp 未过，FPR/ECE 通过。
+- `eval/probe_41high_v2.py` / `runs/v2/probe_41high_v2/` / `runs/v2/gate_results_41high_v2.json`：在新 gold 上重训专用 4.1 头（gate 4.1 0.921 / external 0.875）并与新训专用 4.2 头做 OR/联合阈值；专用 4.2 头偏弱（gate 0.836 / external 0.841），4.1+专用4.2 头在 dev FPR10 下 external 仅 0.871，不采用。
+- `eval/combine_41_main.py` / `runs/v2/combine_41_main.json` / `runs/v2/report_41_main.md`：4.1 专用头 + 全高风险主头。各自 dev FPR10 的 OR 可达 external 0.957，但 external FPR 12.3%（突破 FPR10）；dev 组合 FPR≤10% 的 2D OR 网格（t41=0.0448、tmain=0.1387）得到 **gate 0.898（4.2 0.884 / 4.1高 0.937）FPR 5.9%，external 0.903（4.2 0.913 / 4.1高 0.875）FPR 9.0%**。
+
+## 高风险任务重建复现
+
+```bash
+# 1) 金标 + 时间/近重复簇切分
+.venv312/bin/python eval/build_highrisk_gold.py --write
+
+# 2) 4 个 shard 并行提特征（GPU 3-6），再合并
+bash runs/v2/run_features_highrisk_v2.sh
+.venv312/bin/python eval/merge_feature_shards.py \
+  --goldens eval_v2/goldens_highrisk_v2.jsonl \
+  --shards runs/v2/features_highrisk_v2_shard0.npz \
+           runs/v2/features_highrisk_v2_shard1.npz \
+           runs/v2/features_highrisk_v2_shard2.npz \
+           runs/v2/features_highrisk_v2_shard3.npz \
+  --out runs/v2/features_highrisk_v2.npz
+
+# 3) dev 选型/校准，gate 与 external 各评一次
+.venv312/bin/python eval/probe_highrisk.py \
+  --features runs/v2/features_highrisk_v2.npz \
+  --goldens eval_v2/goldens_highrisk_v2.jsonl \
+  --out-dir runs/v2/probe_highrisk_v2 \
+  --gate-results runs/v2/gate_results_highrisk_v2.json \
+  --external-split external
+
+# 4) 报告（4.2 / 4.1 高风险分开）
+.venv312/bin/python eval/report_highrisk.py \
+  --results runs/v2/gate_results_highrisk_v2.json \
+  --split runs/v2/highrisk_gold_split.json \
+  --out runs/v2/report_highrisk_v2.md
+```
+
+注意：`runs/v2/features_highrisk_v2*.npz` 约 1–1.5GB，**不要提交到 git**（远程单文件上限 100MB）；保留在本地或用外部存储。
