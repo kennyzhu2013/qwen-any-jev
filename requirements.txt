@@ -1,0 +1,8 @@
+# Versions match the M0 spike environment recorded in Plan.md.
+# torch: install the CUDA wheel that matches the driver, e.g.
+#   pip install torch==2.6.0 --index-url https://download.pytorch.org/whl/cu124
+torch==2.6.0
+transformers==5.22.1
+anyjev==0.3.0
+numpy>=1.26,<3
+openpyxl>=3.1

@@ -6,7 +6,7 @@ build review workbook + summary.  Does not train or select anything.
 
 Usage:
   python eval/run_shadow.py --source /path/to/CQ_highrisk_level_YYYYMMDD-YYYYMMDD.csv \
-      --name shadow_YYYYMMDD_YYYYMMDD --device cuda:3
+      --name shadow_YYYYMMDD_YYYYMMDD --device cuda
 """
 from __future__ import annotations
 
@@ -24,7 +24,9 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--source", required=True)
     ap.add_argument("--name", required=True)
-    ap.add_argument("--device", default="cuda:3")
+    ap.add_argument("--device", default="cuda")
+    ap.add_argument("--python", default=sys.executable,
+                    help="interpreter for the pipeline steps")
     ap.add_argument("--batch-size", type=int, default=8)
     args = ap.parse_args()
 
@@ -62,7 +64,7 @@ def main() -> int:
             fh.write(json.dumps(r, ensure_ascii=False) + "\n")
     print(f"goldens: {goldens} ({len(kept)} rows)")
 
-    py = str(ROOT / ".venv312/bin/python")
+    py = args.python
     subprocess.run([
         py, str(ROOT / "eval/features.py"), "--task", "v2",
         "--goldens", str(goldens), "--out", str(features),
