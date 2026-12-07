@@ -18,22 +18,18 @@ from __future__ import annotations
 import argparse
 import collections
 import csv
-import json
 import math
 import random
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from eval.fileio import load_jsonl  # noqa: E402
 from eval.external_labels import parse_agent_result, suggested_v2  # noqa: E402
 
 SEED = 20261120
 CONFIRMED_PREFIX = "chongqing20261103-1113"
 CONFIRMED_SCENE = "贷款相关-ab贷"
-
-
-def load_jsonl(path: Path) -> list[dict]:
-    return [json.loads(line) for line in path.open(encoding="utf-8") if line.strip()]
 
 
 def load_predictions(path: Path) -> dict[str, dict]:

@@ -30,11 +30,8 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from eval.fileio import load_jsonl  # noqa: E402
 from eval.metrics import wilson_ci  # noqa: E402
-
-
-def load_jsonl(path: Path) -> list[dict]:
-    return [json.loads(line) for line in path.open(encoding="utf-8") if line.strip()]
 
 
 def load_weights(path: Path | None) -> dict[str, float]:

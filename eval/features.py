@@ -8,7 +8,6 @@ the final norm, i.e. what the LM head reads.
 from __future__ import annotations
 
 import argparse
-import json
 import os
 import sys
 import time
@@ -17,14 +16,11 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from eval.fileio import load_jsonl  # noqa: E402
 from eval.task import (  # noqa: E402
     CATEGORY_OPTIONS, CATEGORY_QUESTION, CATEGORY_SYSTEM,
     OPTIONS, QUESTION, SYSTEM,
 )
-
-
-def load_jsonl(path: Path) -> list[dict]:
-    return [json.loads(line) for line in path.open(encoding="utf-8") if line.strip()]
 
 
 def render_prompts(tokenizer, rows: list[dict], question: str, options: list[str],
