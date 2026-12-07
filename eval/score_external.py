@@ -24,6 +24,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from eval.fileio import load_features  # noqa: E402
 from eval.metrics import wilson_ci  # noqa: E402
 
 
@@ -60,7 +61,7 @@ def main() -> int:
                     help="label whose rate is reported as false positives")
     args = ap.parse_args()
 
-    data = np.load(args.features, allow_pickle=True)
+    data = load_features(args.features)
     head = np.load(args.head, allow_pickle=True)
     feats = data["feats"]
     ids = [str(x) for x in data["ids"]]

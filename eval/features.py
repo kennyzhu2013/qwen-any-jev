@@ -45,6 +45,8 @@ def main() -> int:
                     help="hidden-state indices; 32 = after final norm for this model")
     ap.add_argument("--device", default="cuda")
     ap.add_argument("--dtype", default="bfloat16")
+    ap.add_argument("--save-dtype", choices=["float16", "float32"], default="float16",
+                    help="on-disk dtype of the feature cache; loaders upcast to float32")
     ap.add_argument("--batch-size", type=int, default=4)
     ap.add_argument("--limit", type=int, default=None)
     ap.add_argument("--hf-endpoint", default="https://hf-mirror.com")
@@ -90,7 +92,7 @@ def main() -> int:
     out.parent.mkdir(parents=True, exist_ok=True)
     np.savez_compressed(
         out,
-        feats=feats.astype(np.float32),
+        feats=feats.astype(args.save_dtype),
         ids=np.asarray([r["id"] for r in rows]),
         labels=np.asarray([r["label"] for r in rows]),
         categories=np.asarray(
