@@ -1,0 +1,80 @@
+[router] layer= 8 l2=0.0001 cw=none     bal=0.7339 acc=0.7352 loan_recall=0.7308 fp=0.2629
+[router] layer= 8 l2=0.001  cw=none     bal=0.7483 acc=0.7476 loan_recall=0.7500 fp=0.2534
+[router] layer= 8 l2=0.01   cw=none     bal=0.7574 acc=0.7448 loan_recall=0.7885 fp=0.2737
+[router] layer= 8 l2=0.1    cw=none     bal=0.7577 acc=0.7257 loan_recall=0.8365 fp=0.3211
+[router] layer= 8 l2=1      cw=none     bal=0.7521 acc=0.7152 loan_recall=0.8429 fp=0.3388
+[router] layer= 8 l2=0.0001 cw=balanced bal=0.7323 acc=0.7343 loan_recall=0.7276 fp=0.2629
+[router] layer= 8 l2=0.001  cw=balanced bal=0.7475 acc=0.7400 loan_recall=0.7660 fp=0.2710
+[router] layer= 8 l2=0.01   cw=balanced bal=0.7658 acc=0.7410 loan_recall=0.8269 fp=0.2954
+[router] layer= 8 l2=0.1    cw=balanced bal=0.7610 acc=0.7200 loan_recall=0.8622 fp=0.3401
+[router] layer= 8 l2=1      cw=balanced bal=0.7446 acc=0.6943 loan_recall=0.8686 fp=0.3794
+[router] layer=16 l2=0.0001 cw=none     bal=0.7240 acc=0.7343 loan_recall=0.6987 fp=0.2507
+[router] layer=16 l2=0.001  cw=none     bal=0.7419 acc=0.7438 loan_recall=0.7372 fp=0.2534
+[router] layer=16 l2=0.01   cw=none     bal=0.7870 acc=0.7733 loan_recall=0.8205 fp=0.2466
+[router] layer=16 l2=0.1    cw=none     bal=0.7886 acc=0.7562 loan_recall=0.8686 fp=0.2913
+[router] layer=16 l2=1      cw=none     bal=0.7634 acc=0.7181 loan_recall=0.8750 fp=0.3482
+[router] layer=16 l2=0.0001 cw=balanced bal=0.7325 acc=0.7410 loan_recall=0.7115 fp=0.2466
+[router] layer=16 l2=0.001  cw=balanced bal=0.7472 acc=0.7448 loan_recall=0.7532 fp=0.2588
+[router] layer=16 l2=0.01   cw=balanced bal=0.7861 acc=0.7695 loan_recall=0.8269 fp=0.2547
+[router] layer=16 l2=0.1    cw=balanced bal=0.7846 acc=0.7467 loan_recall=0.8782 fp=0.3089
+[router] layer=16 l2=1      cw=balanced bal=0.7579 acc=0.7000 loan_recall=0.9006 fp=0.3848
+[router] layer=24 l2=0.0001 cw=none     bal=0.7586 acc=0.7543 loan_recall=0.7692 fp=0.2520
+[router] layer=24 l2=0.001  cw=none     bal=0.7662 acc=0.7571 loan_recall=0.7885 fp=0.2561
+[router] layer=24 l2=0.01   cw=none     bal=0.7789 acc=0.7581 loan_recall=0.8301 fp=0.2724
+[router] layer=24 l2=0.1    cw=none     bal=0.7939 acc=0.7571 loan_recall=0.8846 fp=0.2967
+[router] layer=24 l2=1      cw=none     bal=0.7795 acc=0.7238 loan_recall=0.9167 fp=0.3577
+[router] layer=24 l2=0.0001 cw=balanced bal=0.7559 acc=0.7505 loan_recall=0.7692 fp=0.2575
+[router] layer=24 l2=0.001  cw=balanced bal=0.7664 acc=0.7562 loan_recall=0.7917 fp=0.2588
+[router] layer=24 l2=0.01   cw=balanced bal=0.7808 acc=0.7543 loan_recall=0.8462 fp=0.2846
+[router] layer=24 l2=0.1    cw=balanced bal=0.7854 acc=0.7400 loan_recall=0.8974 fp=0.3266
+[router] layer=24 l2=1      cw=balanced bal=0.7796 acc=0.7162 loan_recall=0.9359 fp=0.3767
+[router] layer=32 l2=0.0001 cw=none     bal=0.7670 acc=0.7648 loan_recall=0.7724 fp=0.2385
+[router] layer=32 l2=0.001  cw=none     bal=0.7714 acc=0.7657 loan_recall=0.7853 fp=0.2425
+[router] layer=32 l2=0.01   cw=none     bal=0.8011 acc=0.7829 loan_recall=0.8462 fp=0.2439
+[router] layer=32 l2=0.1    cw=none     bal=0.8055 acc=0.7695 loan_recall=0.8942 fp=0.2832
+[router] layer=32 l2=1      cw=none     bal=0.7972 acc=0.7448 loan_recall=0.9263 fp=0.3320
+[router] layer=32 l2=0.0001 cw=balanced bal=0.7628 acc=0.7629 loan_recall=0.7628 fp=0.2371
+[router] layer=32 l2=0.001  cw=balanced bal=0.7732 acc=0.7657 loan_recall=0.7917 fp=0.2453
+[router] layer=32 l2=0.01   cw=balanced bal=0.7946 acc=0.7724 loan_recall=0.8494 fp=0.2602
+[router] layer=32 l2=0.1    cw=balanced bal=0.8039 acc=0.7581 loan_recall=0.9167 fp=0.3089
+[router] layer=32 l2=1      cw=balanced bal=0.7893 acc=0.7286 loan_recall=0.9391 fp=0.3604
+# 场景路由 + 二阶段分诊（预测类别）
+
+- 路由头（flagged）：layer 32 / L2 0.1 / cw none；dev bal 0.806，acc 0.770，loan recall 0.894
+- Stage 1 OR：t41 0.0248 / tmain 0.1060
+
+## 路由头准确率
+
+| split | n | loan recall | loan precision | accuracy | flagged n | flagged loan recall |
+|---|---:|---:|---:|---:|---:|---:|
+| dev | 2548 | 0.952 | 0.876 | 0.873 | 1050 | 0.894 |
+| gate | 1204 | 0.958 | 0.859 | 0.875 | 533 | 0.886 |
+| external | 2088 | 0.966 | 0.991 | 0.960 | 335 | 0.891 |
+
+## 二阶段分诊（贷款相关按分数自动清除，其余保留）
+
+| split | loan 阈值 | 复核量 | 复核率 | 总 recall | 4.2 | 4.1高 | 清除 TP/FP | 金标类别上界复核量 / recall |
+|---|---:|---:|---:|---:|---:|---:|---|---|
+| dev | 0.10 | 972 | 38.1% | 0.922 | 0.931 | 0.891 | 21/57 | 982 / 0.933 |
+| gate | 0.10 | 501 | 41.6% | 0.918 | 0.911 | 0.937 | 13/19 | 511 / 0.938 |
+| external | 0.10 | 281 | 13.5% | 0.935 | 0.942 | 0.917 | 2/52 | 283 / 0.946 |
+| dev | 0.15 | 909 | 35.7% | 0.892 | 0.899 | 0.870 | 46/95 | 939 / 0.930 |
+| gate | 0.15 | 470 | 39.0% | 0.882 | 0.871 | 0.913 | 31/32 | 494 / 0.930 |
+| external | 0.15 | 241 | 11.5% | 0.892 | 0.913 | 0.833 | 6/88 | 244 / 0.925 |
+| dev | 0.20 | 854 | 33.5% | 0.855 | 0.860 | 0.839 | 78/118 | 908 / 0.923 |
+| gate | 0.20 | 447 | 37.1% | 0.849 | 0.830 | 0.906 | 47/39 | 486 / 0.928 |
+| external | 0.20 | 210 | 10.1% | 0.871 | 0.899 | 0.792 | 8/117 | 210 / 0.914 |
+| dev | 0.25 | 813 | 31.9% | 0.826 | 0.825 | 0.829 | 103/134 | 883 / 0.916 |
+| gate | 0.25 | 423 | 35.1% | 0.807 | 0.792 | 0.850 | 68/42 | 474 / 0.912 |
+| external | 0.25 | 188 | 9.0% | 0.849 | 0.870 | 0.792 | 10/137 | 188 / 0.914 |
+| dev | 0.30 | 769 | 30.2% | 0.792 | 0.789 | 0.803 | 132/149 | 861 / 0.909 |
+| gate | 0.30 | 409 | 34.0% | 0.783 | 0.771 | 0.819 | 80/44 | 469 / 0.906 |
+| external | 0.30 | 172 | 8.2% | 0.796 | 0.841 | 0.667 | 15/148 | 169 / 0.882 |
+
+## 注意
+
+- 路由头只用 cal 训练、dev 选型；gate/external 只评一次。
+- `predicted_route` 是部署口径；`gold_route_upper_bound` 是金标类别上界，二者差距即类别预测误差的代价。
+- 自动清除的 TP 是静默漏判；阈值需按复核容量和 4.1 召回目标选择，并在目标流量上复核。
+
+wrote runs/v2/scene_router_flagged.json and runs/v2/scene_router_flagged_report.md

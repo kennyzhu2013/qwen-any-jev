@@ -1,0 +1,1612 @@
+{
+  "task": "scene router + two-stage triage (predicted routes)",
+  "router": {
+    "selection": {
+      "layer": 32,
+      "l2": 0.1,
+      "class_weight": "none",
+      "train_mode": "flagged",
+      "dev_metrics": {
+        "layer": 32,
+        "l2": 0.1,
+        "class_weight": "none",
+        "dev_recall": 0.8942307692307693,
+        "dev_fpr": 0.28319783197831977,
+        "dev_accuracy": 0.7695238095238095,
+        "dev_balanced_accuracy": 0.8055164686262248
+      }
+    },
+    "grid": [
+      {
+        "layer": 8,
+        "l2": 0.0001,
+        "class_weight": "none",
+        "dev_recall": 0.7307692307692307,
+        "dev_fpr": 0.26287262872628725,
+        "dev_accuracy": 0.7352380952380952,
+        "dev_balanced_accuracy": 0.7339483010214718
+      },
+      {
+        "layer": 8,
+        "l2": 0.001,
+        "class_weight": "none",
+        "dev_recall": 0.75,
+        "dev_fpr": 0.25338753387533874,
+        "dev_accuracy": 0.7476190476190476,
+        "dev_balanced_accuracy": 0.7483062330623307
+      },
+      {
+        "layer": 8,
+        "l2": 0.01,
+        "class_weight": "none",
+        "dev_recall": 0.7884615384615384,
+        "dev_fpr": 0.27371273712737126,
+        "dev_accuracy": 0.7447619047619047,
+        "dev_balanced_accuracy": 0.7573744006670835
+      },
+      {
+        "layer": 8,
+        "l2": 0.1,
+        "class_weight": "none",
+        "dev_recall": 0.8365384615384616,
+        "dev_fpr": 0.32113821138211385,
+        "dev_accuracy": 0.7257142857142858,
+        "dev_balanced_accuracy": 0.7577001250781739
+      },
+      {
+        "layer": 8,
+        "l2": 1.0,
+        "class_weight": "none",
+        "dev_recall": 0.842948717948718,
+        "dev_fpr": 0.33875338753387535,
+        "dev_accuracy": 0.7152380952380952,
+        "dev_balanced_accuracy": 0.7520976652074214
+      },
+      {
+        "layer": 8,
+        "l2": 0.0001,
+        "class_weight": "balanced",
+        "dev_recall": 0.7275641025641025,
+        "dev_fpr": 0.26287262872628725,
+        "dev_accuracy": 0.7342857142857143,
+        "dev_balanced_accuracy": 0.7323457369189077
+      },
+      {
+        "layer": 8,
+        "l2": 0.001,
+        "class_weight": "balanced",
+        "dev_recall": 0.7660256410256411,
+        "dev_fpr": 0.27100271002710025,
+        "dev_accuracy": 0.74,
+        "dev_balanced_accuracy": 0.7475114654992705
+      },
+      {
+        "layer": 8,
+        "l2": 0.01,
+        "class_weight": "balanced",
+        "dev_recall": 0.8269230769230769,
+        "dev_fpr": 0.2953929539295393,
+        "dev_accuracy": 0.7409523809523809,
+        "dev_balanced_accuracy": 0.7657650614967688
+      },
+      {
+        "layer": 8,
+        "l2": 0.1,
+        "class_weight": "balanced",
+        "dev_recall": 0.8621794871794872,
+        "dev_fpr": 0.34010840108401086,
+        "dev_accuracy": 0.72,
+        "dev_balanced_accuracy": 0.7610355430477382
+      },
+      {
+        "layer": 8,
+        "l2": 1.0,
+        "class_weight": "balanced",
+        "dev_recall": 0.8685897435897436,
+        "dev_fpr": 0.3794037940379404,
+        "dev_accuracy": 0.6942857142857143,
+        "dev_balanced_accuracy": 0.7445929747759016
+      },
+      {
+        "layer": 16,
+        "l2": 0.0001,
+        "class_weight": "none",
+        "dev_recall": 0.6987179487179487,
+        "dev_fpr": 0.2506775067750677,
+        "dev_accuracy": 0.7342857142857143,
+        "dev_balanced_accuracy": 0.7240202209714405
+      },
+      {
+        "layer": 16,
+        "l2": 0.001,
+        "class_weight": "none",
+        "dev_recall": 0.7371794871794872,
+        "dev_fpr": 0.25338753387533874,
+        "dev_accuracy": 0.7438095238095238,
+        "dev_balanced_accuracy": 0.7418959766520743
+      },
+      {
+        "layer": 16,
+        "l2": 0.01,
+        "class_weight": "none",
+        "dev_recall": 0.8205128205128205,
+        "dev_fpr": 0.24661246612466126,
+        "dev_accuracy": 0.7733333333333333,
+        "dev_balanced_accuracy": 0.7869501771940797
+      },
+      {
+        "layer": 16,
+        "l2": 0.1,
+        "class_weight": "none",
+        "dev_recall": 0.8685897435897436,
+        "dev_fpr": 0.29132791327913277,
+        "dev_accuracy": 0.7561904761904762,
+        "dev_balanced_accuracy": 0.7886309151553055
+      },
+      {
+        "layer": 16,
+        "l2": 1.0,
+        "class_weight": "none",
+        "dev_recall": 0.875,
+        "dev_fpr": 0.34823848238482386,
+        "dev_accuracy": 0.7180952380952381,
+        "dev_balanced_accuracy": 0.763380758807588
+      },
+      {
+        "layer": 16,
+        "l2": 0.0001,
+        "class_weight": "balanced",
+        "dev_recall": 0.7115384615384616,
+        "dev_fpr": 0.24661246612466126,
+        "dev_accuracy": 0.7409523809523809,
+        "dev_balanced_accuracy": 0.7324629977069002
+      },
+      {
+        "layer": 16,
+        "l2": 0.001,
+        "class_weight": "balanced",
+        "dev_recall": 0.7532051282051282,
+        "dev_fpr": 0.2588075880758808,
+        "dev_accuracy": 0.7447619047619047,
+        "dev_balanced_accuracy": 0.7471987700646237
+      },
+      {
+        "layer": 16,
+        "l2": 0.01,
+        "class_weight": "balanced",
+        "dev_recall": 0.8269230769230769,
+        "dev_fpr": 0.25474254742547425,
+        "dev_accuracy": 0.7695238095238095,
+        "dev_balanced_accuracy": 0.7860902647488013
+      },
+      {
+        "layer": 16,
+        "l2": 0.1,
+        "class_weight": "balanced",
+        "dev_recall": 0.8782051282051282,
+        "dev_fpr": 0.3089430894308943,
+        "dev_accuracy": 0.7466666666666667,
+        "dev_balanced_accuracy": 0.7846310193871169
+      },
+      {
+        "layer": 16,
+        "l2": 1.0,
+        "class_weight": "balanced",
+        "dev_recall": 0.9006410256410257,
+        "dev_fpr": 0.38482384823848237,
+        "dev_accuracy": 0.7,
+        "dev_balanced_accuracy": 0.7579085887012716
+      },
+      {
+        "layer": 24,
+        "l2": 0.0001,
+        "class_weight": "none",
+        "dev_recall": 0.7692307692307693,
+        "dev_fpr": 0.25203252032520324,
+        "dev_accuracy": 0.7542857142857143,
+        "dev_balanced_accuracy": 0.758599124452783
+      },
+      {
+        "layer": 24,
+        "l2": 0.001,
+        "class_weight": "none",
+        "dev_recall": 0.7884615384615384,
+        "dev_fpr": 0.25609756097560976,
+        "dev_accuracy": 0.7571428571428571,
+        "dev_balanced_accuracy": 0.7661819887429644
+      },
+      {
+        "layer": 24,
+        "l2": 0.01,
+        "class_weight": "none",
+        "dev_recall": 0.8301282051282052,
+        "dev_fpr": 0.27235772357723576,
+        "dev_accuracy": 0.758095238095238,
+        "dev_balanced_accuracy": 0.7788852407754847
+      },
+      {
+        "layer": 24,
+        "l2": 0.1,
+        "class_weight": "none",
+        "dev_recall": 0.8846153846153846,
+        "dev_fpr": 0.2967479674796748,
+        "dev_accuracy": 0.7571428571428571,
+        "dev_balanced_accuracy": 0.7939337085678548
+      },
+      {
+        "layer": 24,
+        "l2": 1.0,
+        "class_weight": "none",
+        "dev_recall": 0.9166666666666666,
+        "dev_fpr": 0.35772357723577236,
+        "dev_accuracy": 0.7238095238095238,
+        "dev_balanced_accuracy": 0.7794715447154472
+      },
+      {
+        "layer": 24,
+        "l2": 0.0001,
+        "class_weight": "balanced",
+        "dev_recall": 0.7692307692307693,
+        "dev_fpr": 0.25745257452574527,
+        "dev_accuracy": 0.7504761904761905,
+        "dev_balanced_accuracy": 0.7558890973525121
+      },
+      {
+        "layer": 24,
+        "l2": 0.001,
+        "class_weight": "balanced",
+        "dev_recall": 0.7916666666666666,
+        "dev_fpr": 0.2588075880758808,
+        "dev_accuracy": 0.7561904761904762,
+        "dev_balanced_accuracy": 0.7664295392953929
+      },
+      {
+        "layer": 24,
+        "l2": 0.01,
+        "class_weight": "balanced",
+        "dev_recall": 0.8461538461538461,
+        "dev_fpr": 0.2845528455284553,
+        "dev_accuracy": 0.7542857142857143,
+        "dev_balanced_accuracy": 0.7808005003126954
+      },
+      {
+        "layer": 24,
+        "l2": 0.1,
+        "class_weight": "balanced",
+        "dev_recall": 0.8974358974358975,
+        "dev_fpr": 0.3265582655826558,
+        "dev_accuracy": 0.74,
+        "dev_balanced_accuracy": 0.7854388159266208
+      },
+      {
+        "layer": 24,
+        "l2": 1.0,
+        "class_weight": "balanced",
+        "dev_recall": 0.9358974358974359,
+        "dev_fpr": 0.37669376693766937,
+        "dev_accuracy": 0.7161904761904762,
+        "dev_balanced_accuracy": 0.7796018344798833
+      },
+      {
+        "layer": 32,
+        "l2": 0.0001,
+        "class_weight": "none",
+        "dev_recall": 0.7724358974358975,
+        "dev_fpr": 0.23848238482384823,
+        "dev_accuracy": 0.7647619047619048,
+        "dev_balanced_accuracy": 0.7669767563060246
+      },
+      {
+        "layer": 32,
+        "l2": 0.001,
+        "class_weight": "none",
+        "dev_recall": 0.7852564102564102,
+        "dev_fpr": 0.24254742547425473,
+        "dev_accuracy": 0.7657142857142857,
+        "dev_balanced_accuracy": 0.7713544923910778
+      },
+      {
+        "layer": 32,
+        "l2": 0.01,
+        "class_weight": "none",
+        "dev_recall": 0.8461538461538461,
+        "dev_fpr": 0.24390243902439024,
+        "dev_accuracy": 0.7828571428571428,
+        "dev_balanced_accuracy": 0.8011257035647279
+      },
+      {
+        "layer": 32,
+        "l2": 0.1,
+        "class_weight": "none",
+        "dev_recall": 0.8942307692307693,
+        "dev_fpr": 0.28319783197831977,
+        "dev_accuracy": 0.7695238095238095,
+        "dev_balanced_accuracy": 0.8055164686262248
+      },
+      {
+        "layer": 32,
+        "l2": 1.0,
+        "class_weight": "none",
+        "dev_recall": 0.9262820512820513,
+        "dev_fpr": 0.3319783197831978,
+        "dev_accuracy": 0.7447619047619047,
+        "dev_balanced_accuracy": 0.7971518657494268
+      },
+      {
+        "layer": 32,
+        "l2": 0.0001,
+        "class_weight": "balanced",
+        "dev_recall": 0.7628205128205128,
+        "dev_fpr": 0.23712737127371275,
+        "dev_accuracy": 0.7628571428571429,
+        "dev_balanced_accuracy": 0.7628465707734
+      },
+      {
+        "layer": 32,
+        "l2": 0.001,
+        "class_weight": "balanced",
+        "dev_recall": 0.7916666666666666,
+        "dev_fpr": 0.24525745257452575,
+        "dev_accuracy": 0.7657142857142857,
+        "dev_balanced_accuracy": 0.7732046070460705
+      },
+      {
+        "layer": 32,
+        "l2": 0.01,
+        "class_weight": "balanced",
+        "dev_recall": 0.8493589743589743,
+        "dev_fpr": 0.2601626016260163,
+        "dev_accuracy": 0.7723809523809524,
+        "dev_balanced_accuracy": 0.794598186366479
+      },
+      {
+        "layer": 32,
+        "l2": 0.1,
+        "class_weight": "balanced",
+        "dev_recall": 0.9166666666666666,
+        "dev_fpr": 0.3089430894308943,
+        "dev_accuracy": 0.758095238095238,
+        "dev_balanced_accuracy": 0.8038617886178862
+      },
+      {
+        "layer": 32,
+        "l2": 1.0,
+        "class_weight": "balanced",
+        "dev_recall": 0.9391025641025641,
+        "dev_fpr": 0.3604336043360434,
+        "dev_accuracy": 0.7285714285714285,
+        "dev_balanced_accuracy": 0.7893344798832603
+      }
+    ],
+    "metrics": {
+      "dev": {
+        "n": 2548,
+        "loan_support": 1766,
+        "loan_recall": 0.9524348810872028,
+        "loan_recall_ci95": [
+          0.941488215322473,
+          0.9614175178638217
+        ],
+        "loan_precision": 0.8755856324830817,
+        "accuracy": 0.8732339089481946,
+        "confusion": {
+          "tp": 1682,
+          "fn": 84,
+          "fp": 239,
+          "tn": 543
+        },
+        "flagged": {
+          "n": 1050,
+          "loan_support": 312,
+          "loan_recall": 0.8942307692307693,
+          "loan_recall_ci95": [
+            0.8551815957676052,
+            0.9236901866720026
+          ],
+          "loan_precision": 0.5717213114754098,
+          "accuracy": 0.7695238095238095,
+          "confusion": {
+            "tp": 279,
+            "fn": 33,
+            "fp": 209,
+            "tn": 529
+          }
+        }
+      },
+      "gate": {
+        "n": 1204,
+        "loan_support": 756,
+        "loan_recall": 0.9576719576719577,
+        "loan_recall_ci95": [
+          0.9408567811164317,
+          0.9698595162991017
+        ],
+        "loan_precision": 0.8588374851720048,
+        "accuracy": 0.8745847176079734,
+        "confusion": {
+          "tp": 724,
+          "fn": 32,
+          "fp": 119,
+          "tn": 329
+        },
+        "flagged": {
+          "n": 533,
+          "loan_support": 114,
+          "loan_recall": 0.8859649122807017,
+          "loan_recall_ci95": [
+            0.8146312620197502,
+            0.9321347817874597
+          ],
+          "loan_precision": 0.4950980392156863,
+          "accuracy": 0.7823639774859287,
+          "confusion": {
+            "tp": 101,
+            "fn": 13,
+            "fp": 103,
+            "tn": 316
+          }
+        }
+      },
+      "external": {
+        "n": 2088,
+        "loan_support": 1956,
+        "loan_recall": 0.9657464212678937,
+        "loan_recall_ci95": [
+          0.9567295938912667,
+          0.9729374420823277
+        ],
+        "loan_precision": 0.9910807974816369,
+        "accuracy": 0.9597701149425287,
+        "confusion": {
+          "tp": 1889,
+          "fn": 67,
+          "fp": 17,
+          "tn": 115
+        },
+        "flagged": {
+          "n": 335,
+          "loan_support": 211,
+          "loan_recall": 0.8909952606635071,
+          "loan_recall_ci95": [
+            0.8417492414200229,
+            0.926258948925158
+          ],
+          "loan_precision": 0.9170731707317074,
+          "accuracy": 0.8805970149253731,
+          "confusion": {
+            "tp": 188,
+            "fn": 23,
+            "fp": 17,
+            "tn": 107
+          }
+        }
+      }
+    }
+  },
+  "stage1": {
+    "thresholds": {
+      "t41": 0.02478269301354885,
+      "tmain": 0.10603086650371552
+    },
+    "by_split": {
+      "dev": {
+        "n": 2548,
+        "flagged": 1050,
+        "flag_rate": 0.41208791208791207,
+        "tp": 809,
+        "fp": 241
+      },
+      "gate": {
+        "n": 1204,
+        "flagged": 533,
+        "flag_rate": 0.4426910299003322,
+        "tp": 470,
+        "fp": 63
+      },
+      "external": {
+        "n": 2088,
+        "flagged": 335,
+        "flag_rate": 0.16044061302681992,
+        "tp": 89,
+        "fp": 246
+      }
+    }
+  },
+  "curves": [
+    {
+      "loan_threshold": 0.1,
+      "split": "dev",
+      "predicted_route": {
+        "n": 2548,
+        "review": 972,
+        "review_rate": 0.3814756671899529,
+        "review_precision": 0.8106995884773662,
+        "review_precision_ci95": [
+          0.7848670880362475,
+          0.8340859135403967
+        ],
+        "recall": 0.9216374269005848,
+        "recall_ci95": [
+          0.9016796140189808,
+          0.9378234078659092
+        ],
+        "by_type": {
+          "4.2_fraud": {
+            "n": 662,
+            "recall": 0.9305135951661632,
+            "recall_ci95": [
+              0.9085566925819856,
+              0.9475029481162013
+            ]
+          },
+          "4.1_high": {
+            "n": 193,
+            "recall": 0.8911917098445595,
+            "recall_ci95": [
+              0.8393908877125832,
+              0.9277239310083457
+            ]
+          }
+        }
+      },
+      "gold_route_upper_bound": {
+        "n": 2548,
+        "review": 982,
+        "review_rate": 0.38540031397174257,
+        "review_precision": 0.8126272912423625,
+        "review_precision_ci95": [
+          0.7870205548714867,
+          0.8357976422192436
+        ],
+        "recall": 0.9333333333333333,
+        "recall_ci95": [
+          0.9146002631173961,
+          0.948189943840584
+        ],
+        "by_type": {
+          "4.2_fraud": {
+            "n": 662,
+            "recall": 0.945619335347432,
+            "recall_ci95": [
+              0.9256332377611949,
+              0.9604635833123669
+            ]
+          },
+          "4.1_high": {
+            "n": 193,
+            "recall": 0.8911917098445595,
+            "recall_ci95": [
+              0.8393908877125832,
+              0.9277239310083457
+            ]
+          }
+        }
+      },
+      "cleared_total": 78,
+      "cleared_fp": 57,
+      "cleared_tp": 21
+    },
+    {
+      "loan_threshold": 0.1,
+      "split": "gate",
+      "predicted_route": {
+        "n": 1204,
+        "review": 501,
+        "review_rate": 0.4161129568106312,
+        "review_precision": 0.9121756487025948,
+        "review_precision_ci95": [
+          0.8841511141683236,
+          0.933927498005813
+        ],
+        "recall": 0.9176706827309237,
+        "recall_ci95": [
+          0.8902135707487921,
+          0.9387334855139209
+        ],
+        "by_type": {
+          "4.2_fraud": {
+            "n": 371,
+            "recall": 0.9110512129380054,
+            "recall_ci95": [
+              0.8777142844020556,
+              0.9359630525701526
+            ]
+          },
+          "4.1_high": {
+            "n": 127,
+            "recall": 0.937007874015748,
+            "recall_ci95": [
+              0.8806166441101261,
+              0.9677383115780022
+            ]
+          }
+        }
+      },
+      "gold_route_upper_bound": {
+        "n": 1204,
+        "review": 511,
+        "review_rate": 0.42441860465116277,
+        "review_precision": 0.913894324853229,
+        "review_precision_ci95": [
+          0.8863788562682602,
+          0.9352332978285214
+        ],
+        "recall": 0.9377510040160643,
+        "recall_ci95": [
+          0.912997670400585,
+          0.9558026097209126
+        ],
+        "by_type": {
+          "4.2_fraud": {
+            "n": 371,
+            "recall": 0.9380053908355795,
+            "recall_ci95": [
+              0.9086953252680181,
+              0.9583379026531873
+            ]
+          },
+          "4.1_high": {
+            "n": 127,
+            "recall": 0.937007874015748,
+            "recall_ci95": [
+              0.8806166441101261,
+              0.9677383115780022
+            ]
+          }
+        }
+      },
+      "cleared_total": 32,
+      "cleared_fp": 19,
+      "cleared_tp": 13
+    },
+    {
+      "loan_threshold": 0.1,
+      "split": "external",
+      "predicted_route": {
+        "n": 2088,
+        "review": 281,
+        "review_rate": 0.13457854406130268,
+        "review_precision": 0.3096085409252669,
+        "review_precision_ci95": [
+          0.2584239586092839,
+          0.36592847785483407
+        ],
+        "recall": 0.9354838709677419,
+        "recall_ci95": [
+          0.8663200583761685,
+          0.9700985683813523
+        ],
+        "by_type": {
+          "4.2_fraud": {
+            "n": 69,
+            "recall": 0.9420289855072463,
+            "recall_ci95": [
+              0.8602075664233835,
+              0.9772276111196287
+            ]
+          },
+          "4.1_high": {
+            "n": 24,
+            "recall": 0.9166666666666666,
+            "recall_ci95": [
+              0.741511978067893,
+              0.9768411847029567
+            ]
+          }
+        }
+      },
+      "gold_route_upper_bound": {
+        "n": 2088,
+        "review": 283,
+        "review_rate": 0.13553639846743296,
+        "review_precision": 0.31095406360424027,
+        "review_precision_ci95": [
+          0.2598587741806182,
+          0.3671128622072507
+        ],
+        "recall": 0.946236559139785,
+        "recall_ci95": [
+          0.8802516127823959,
+          0.9768193257469159
+        ],
+        "by_type": {
+          "4.2_fraud": {
+            "n": 69,
+            "recall": 0.9710144927536232,
+            "recall_ci95": [
+              0.9003341623693445,
+              0.9920147973076358
+            ]
+          },
+          "4.1_high": {
+            "n": 24,
+            "recall": 0.875,
+            "recall_ci95": [
+              0.6899611872949993,
+              0.9565566591987655
+            ]
+          }
+        }
+      },
+      "cleared_total": 54,
+      "cleared_fp": 52,
+      "cleared_tp": 2
+    },
+    {
+      "loan_threshold": 0.15,
+      "split": "dev",
+      "predicted_route": {
+        "n": 2548,
+        "review": 909,
+        "review_rate": 0.35675039246467816,
+        "review_precision": 0.8393839383938394,
+        "review_precision_ci95": [
+          0.8140938550658156,
+          0.8618176014505289
+        ],
+        "recall": 0.8923976608187134,
+        "recall_ci95": [
+          0.8698439567482438,
+          0.9114411024539214
+        ],
+        "by_type": {
+          "4.2_fraud": {
+            "n": 662,
+            "recall": 0.8987915407854985,
+            "recall_ci95": [
+              0.8734668296917978,
+              0.9195147322181016
+            ]
+          },
+          "4.1_high": {
+            "n": 193,
+            "recall": 0.8704663212435233,
+            "recall_ci95": [
+              0.8157735060475179,
+              0.9106994679729646
+            ]
+          }
+        }
+      },
+      "gold_route_upper_bound": {
+        "n": 2548,
+        "review": 939,
+        "review_rate": 0.3685243328100471,
+        "review_precision": 0.8466453674121406,
+        "review_precision_ci95": [
+          0.8221896852010967,
+          0.8682763458687194
+        ],
+        "recall": 0.9298245614035088,
+        "recall_ci95": [
+          0.9107103819042754,
+          0.9450936695317775
+        ],
+        "by_type": {
+          "4.2_fraud": {
+            "n": 662,
+            "recall": 0.945619335347432,
+            "recall_ci95": [
+              0.9256332377611949,
+              0.9604635833123669
+            ]
+          },
+          "4.1_high": {
+            "n": 193,
+            "recall": 0.8756476683937824,
+            "recall_ci95": [
+              0.8216395024239744,
+              0.9149939327716197
+            ]
+          }
+        }
+      },
+      "cleared_total": 141,
+      "cleared_fp": 95,
+      "cleared_tp": 46
+    },
+    {
+      "loan_threshold": 0.15,
+      "split": "gate",
+      "predicted_route": {
+        "n": 1204,
+        "review": 470,
+        "review_rate": 0.3903654485049834,
+        "review_precision": 0.9340425531914893,
+        "review_precision_ci95": [
+          0.9079000010444496,
+          0.9531474915397542
+        ],
+        "recall": 0.8815261044176707,
+        "recall_ci95": [
+          0.8501807754381493,
+          0.907030477878752
+        ],
+        "by_type": {
+          "4.2_fraud": {
+            "n": 371,
+            "recall": 0.8706199460916442,
+            "recall_ci95": [
+              0.8326341079683578,
+              0.9010093925803545
+            ]
+          },
+          "4.1_high": {
+            "n": 127,
+            "recall": 0.9133858267716536,
+            "recall_ci95": [
+              0.8515497874189323,
+              0.9509481436374053
+            ]
+          }
+        }
+      },
+      "gold_route_upper_bound": {
+        "n": 1204,
+        "review": 494,
+        "review_rate": 0.41029900332225916,
+        "review_precision": 0.937246963562753,
+        "review_precision_ci95": [
+          0.9123042473956414,
+          0.9554418841204805
+        ],
+        "recall": 0.929718875502008,
+        "recall_ci95": [
+          0.9038243468705954,
+          0.9490346437073883
+        ],
+        "by_type": {
+          "4.2_fraud": {
+            "n": 371,
+            "recall": 0.9380053908355795,
+            "recall_ci95": [
+              0.9086953252680181,
+              0.9583379026531873
+            ]
+          },
+          "4.1_high": {
+            "n": 127,
+            "recall": 0.905511811023622,
+            "recall_ci95": [
+              0.8420914548255637,
+              0.9451208013535101
+            ]
+          }
+        }
+      },
+      "cleared_total": 63,
+      "cleared_fp": 32,
+      "cleared_tp": 31
+    },
+    {
+      "loan_threshold": 0.15,
+      "split": "external",
+      "predicted_route": {
+        "n": 2088,
+        "review": 241,
+        "review_rate": 0.11542145593869732,
+        "review_precision": 0.34439834024896265,
+        "review_precision_ci95": [
+          0.2872705438811547,
+          0.4064087849333127
+        ],
+        "recall": 0.8924731182795699,
+        "recall_ci95": [
+          0.8132724499022683,
+          0.9405369297680901
+        ],
+        "by_type": {
+          "4.2_fraud": {
+            "n": 69,
+            "recall": 0.9130434782608695,
+            "recall_ci95": [
+              0.8229850166105782,
+              0.959536378798466
+            ]
+          },
+          "4.1_high": {
+            "n": 24,
+            "recall": 0.8333333333333334,
+            "recall_ci95": [
+              0.6414692935030095,
+              0.9332132367136705
+            ]
+          }
+        }
+      },
+      "gold_route_upper_bound": {
+        "n": 2088,
+        "review": 244,
+        "review_rate": 0.11685823754789272,
+        "review_precision": 0.3524590163934426,
+        "review_precision_ci95": [
+          0.2952249045536696,
+          0.41426679896277135
+        ],
+        "recall": 0.9247311827956989,
+        "recall_ci95": [
+          0.8527029989674109,
+          0.9630633160183195
+        ],
+        "by_type": {
+          "4.2_fraud": {
+            "n": 69,
+            "recall": 0.9710144927536232,
+            "recall_ci95": [
+              0.9003341623693445,
+              0.9920147973076358
+            ]
+          },
+          "4.1_high": {
+            "n": 24,
+            "recall": 0.7916666666666666,
+            "recall_ci95": [
+              0.5952954674681133,
+              0.9075517464714814
+            ]
+          }
+        }
+      },
+      "cleared_total": 94,
+      "cleared_fp": 88,
+      "cleared_tp": 6
+    },
+    {
+      "loan_threshold": 0.2,
+      "split": "dev",
+      "predicted_route": {
+        "n": 2548,
+        "review": 854,
+        "review_rate": 0.33516483516483514,
+        "review_precision": 0.8559718969555035,
+        "review_precision_ci95": [
+          0.8308276079056609,
+          0.8779280645420657
+        ],
+        "recall": 0.8549707602339182,
+        "recall_ci95": [
+          0.8297793508017469,
+          0.8769867161665309
+        ],
+        "by_type": {
+          "4.2_fraud": {
+            "n": 662,
+            "recall": 0.8595166163141994,
+            "recall_ci95": [
+              0.8309672495991842,
+              0.8839176433347402
+            ]
+          },
+          "4.1_high": {
+            "n": 193,
+            "recall": 0.8393782383419689,
+            "recall_ci95": [
+              0.781034776478252,
+              0.8844754304915606
+            ]
+          }
+        }
+      },
+      "gold_route_upper_bound": {
+        "n": 2548,
+        "review": 908,
+        "review_rate": 0.3563579277864992,
+        "review_precision": 0.8689427312775331,
+        "review_precision_ci95": [
+          0.8454297969616974,
+          0.8893470587282454
+        ],
+        "recall": 0.9228070175438596,
+        "recall_ci95": [
+          0.9029660624032442,
+          0.9388656779889549
+        ],
+        "by_type": {
+          "4.2_fraud": {
+            "n": 662,
+            "recall": 0.945619335347432,
+            "recall_ci95": [
+              0.9256332377611949,
+              0.9604635833123669
+            ]
+          },
+          "4.1_high": {
+            "n": 193,
+            "recall": 0.844559585492228,
+            "recall_ci95": [
+              0.7867747384467961,
+              0.8888959296981281
+            ]
+          }
+        }
+      },
+      "cleared_total": 196,
+      "cleared_fp": 118,
+      "cleared_tp": 78
+    },
+    {
+      "loan_threshold": 0.2,
+      "split": "gate",
+      "predicted_route": {
+        "n": 1204,
+        "review": 447,
+        "review_rate": 0.3712624584717608,
+        "review_precision": 0.9463087248322147,
+        "review_precision_ci95": [
+          0.9213544619991346,
+          0.9636573136341436
+        ],
+        "recall": 0.8493975903614458,
+        "recall_ci95": [
+          0.8153167448273716,
+          0.8781293503154751
+        ],
+        "by_type": {
+          "4.2_fraud": {
+            "n": 371,
+            "recall": 0.8301886792452831,
+            "recall_ci95": [
+              0.7886446680985257,
+              0.8649649960266907
+            ]
+          },
+          "4.1_high": {
+            "n": 127,
+            "recall": 0.905511811023622,
+            "recall_ci95": [
+              0.8420914548255637,
+              0.9451208013535101
+            ]
+          }
+        }
+      },
+      "gold_route_upper_bound": {
+        "n": 1204,
+        "review": 486,
+        "review_rate": 0.40365448504983387,
+        "review_precision": 0.9506172839506173,
+        "review_precision_ci95": [
+          0.9275735573799706,
+          0.9665933043930126
+        ],
+        "recall": 0.927710843373494,
+        "recall_ci95": [
+          0.9015442294703331,
+          0.9473294387217721
+        ],
+        "by_type": {
+          "4.2_fraud": {
+            "n": 371,
+            "recall": 0.9380053908355795,
+            "recall_ci95": [
+              0.9086953252680181,
+              0.9583379026531873
+            ]
+          },
+          "4.1_high": {
+            "n": 127,
+            "recall": 0.8976377952755905,
+            "recall_ci95": [
+              0.8327281415313803,
+              0.9391984397704298
+            ]
+          }
+        }
+      },
+      "cleared_total": 86,
+      "cleared_fp": 39,
+      "cleared_tp": 47
+    },
+    {
+      "loan_threshold": 0.2,
+      "split": "external",
+      "predicted_route": {
+        "n": 2088,
+        "review": 210,
+        "review_rate": 0.10057471264367816,
+        "review_precision": 0.38571428571428573,
+        "review_precision_ci95": [
+          0.3224940856009437,
+          0.4530405545726067
+        ],
+        "recall": 0.8709677419354839,
+        "recall_ci95": [
+          0.7878821193288207,
+          0.9246226367979565
+        ],
+        "by_type": {
+          "4.2_fraud": {
+            "n": 69,
+            "recall": 0.8985507246376812,
+            "recall_ci95": [
+              0.8050811424505202,
+              0.9499833618915401
+            ]
+          },
+          "4.1_high": {
+            "n": 24,
+            "recall": 0.7916666666666666,
+            "recall_ci95": [
+              0.5952954674681133,
+              0.9075517464714814
+            ]
+          }
+        }
+      },
+      "gold_route_upper_bound": {
+        "n": 2088,
+        "review": 210,
+        "review_rate": 0.10057471264367816,
+        "review_precision": 0.40476190476190477,
+        "review_precision_ci95": [
+          0.3406624293852357,
+          0.472283104092723
+        ],
+        "recall": 0.9139784946236559,
+        "recall_ci95": [
+          0.8393470700891413,
+          0.9557669331247983
+        ],
+        "by_type": {
+          "4.2_fraud": {
+            "n": 69,
+            "recall": 0.9710144927536232,
+            "recall_ci95": [
+              0.9003341623693445,
+              0.9920147973076358
+            ]
+          },
+          "4.1_high": {
+            "n": 24,
+            "recall": 0.75,
+            "recall_ci95": [
+              0.55100555994846,
+              0.8800063377140499
+            ]
+          }
+        }
+      },
+      "cleared_total": 125,
+      "cleared_fp": 117,
+      "cleared_tp": 8
+    },
+    {
+      "loan_threshold": 0.25,
+      "split": "dev",
+      "predicted_route": {
+        "n": 2548,
+        "review": 813,
+        "review_rate": 0.31907378335949765,
+        "review_precision": 0.8683886838868389,
+        "review_precision_ci95": [
+          0.8434078684754129,
+          0.889904567532426
+        ],
+        "recall": 0.8257309941520468,
+        "recall_ci95": [
+          0.7988622233563853,
+          0.8496858809291676
+        ],
+        "by_type": {
+          "4.2_fraud": {
+            "n": 662,
+            "recall": 0.824773413897281,
+            "recall_ci95": [
+              0.7939634277271127,
+              0.8518359503434493
+            ]
+          },
+          "4.1_high": {
+            "n": 193,
+            "recall": 0.8290155440414507,
+            "recall_ci95": [
+              0.7696085530693,
+              0.8755807315502893
+            ]
+          }
+        }
+      },
+      "gold_route_upper_bound": {
+        "n": 2548,
+        "review": 883,
+        "review_rate": 0.34654631083202514,
+        "review_precision": 0.8867497168742922,
+        "review_precision_ci95": [
+          0.8641506083217685,
+          0.9059983210125018
+        ],
+        "recall": 0.9157894736842105,
+        "recall_ci95": [
+          0.8952642381208076,
+          0.9325951912275374
+        ],
+        "by_type": {
+          "4.2_fraud": {
+            "n": 662,
+            "recall": 0.945619335347432,
+            "recall_ci95": [
+              0.9256332377611949,
+              0.9604635833123669
+            ]
+          },
+          "4.1_high": {
+            "n": 193,
+            "recall": 0.8134715025906736,
+            "recall_ci95": [
+              0.7525942905575876,
+              0.8621136105366668
+            ]
+          }
+        }
+      },
+      "cleared_total": 237,
+      "cleared_fp": 134,
+      "cleared_tp": 103
+    },
+    {
+      "loan_threshold": 0.25,
+      "split": "gate",
+      "predicted_route": {
+        "n": 1204,
+        "review": 423,
+        "review_rate": 0.35132890365448505,
+        "review_precision": 0.950354609929078,
+        "review_precision_ci95": [
+          0.9253005562975193,
+          0.9673025217930019
+        ],
+        "recall": 0.8072289156626506,
+        "recall_ci95": [
+          0.7702840179112925,
+          0.8394703071281072
+        ],
+        "by_type": {
+          "4.2_fraud": {
+            "n": 371,
+            "recall": 0.7924528301886793,
+            "recall_ci95": [
+              0.7482911397374105,
+              0.8306202770592098
+            ]
+          },
+          "4.1_high": {
+            "n": 127,
+            "recall": 0.8503937007874016,
+            "recall_ci95": [
+              0.7781297358041737,
+              0.9020827962340554
+            ]
+          }
+        }
+      },
+      "gold_route_upper_bound": {
+        "n": 1204,
+        "review": 474,
+        "review_rate": 0.39368770764119604,
+        "review_precision": 0.9578059071729957,
+        "review_precision_ci95": [
+          0.9357288026135349,
+          0.9725222333495349
+        ],
+        "recall": 0.9116465863453815,
+        "recall_ci95": [
+          0.8834656634902412,
+          0.9335254256148368
+        ],
+        "by_type": {
+          "4.2_fraud": {
+            "n": 371,
+            "recall": 0.9380053908355795,
+            "recall_ci95": [
+              0.9086953252680181,
+              0.9583379026531873
+            ]
+          },
+          "4.1_high": {
+            "n": 127,
+            "recall": 0.8346456692913385,
+            "recall_ci95": [
+              0.7604115573739907,
+              0.8892296249097109
+            ]
+          }
+        }
+      },
+      "cleared_total": 110,
+      "cleared_fp": 42,
+      "cleared_tp": 68
+    },
+    {
+      "loan_threshold": 0.25,
+      "split": "external",
+      "predicted_route": {
+        "n": 2088,
+        "review": 188,
+        "review_rate": 0.09003831417624521,
+        "review_precision": 0.42021276595744683,
+        "review_precision_ci95": [
+          0.3519454804410868,
+          0.49167539179154324
+        ],
+        "recall": 0.8494623655913979,
+        "recall_ci95": [
+          0.7630419028021121,
+          0.9081582297810838
+        ],
+        "by_type": {
+          "4.2_fraud": {
+            "n": 69,
+            "recall": 0.8695652173913043,
+            "recall_ci95": [
+              0.7703170006041271,
+              0.9298337216039652
+            ]
+          },
+          "4.1_high": {
+            "n": 24,
+            "recall": 0.7916666666666666,
+            "recall_ci95": [
+              0.5952954674681133,
+              0.9075517464714814
+            ]
+          }
+        }
+      },
+      "gold_route_upper_bound": {
+        "n": 2088,
+        "review": 188,
+        "review_rate": 0.09003831417624521,
+        "review_precision": 0.4521276595744681,
+        "review_precision_ci95": [
+          0.3826514580810034,
+          0.5235210652585747
+        ],
+        "recall": 0.9139784946236559,
+        "recall_ci95": [
+          0.8393470700891413,
+          0.9557669331247983
+        ],
+        "by_type": {
+          "4.2_fraud": {
+            "n": 69,
+            "recall": 0.9710144927536232,
+            "recall_ci95": [
+              0.9003341623693445,
+              0.9920147973076358
+            ]
+          },
+          "4.1_high": {
+            "n": 24,
+            "recall": 0.75,
+            "recall_ci95": [
+              0.55100555994846,
+              0.8800063377140499
+            ]
+          }
+        }
+      },
+      "cleared_total": 147,
+      "cleared_fp": 137,
+      "cleared_tp": 10
+    },
+    {
+      "loan_threshold": 0.3,
+      "split": "dev",
+      "predicted_route": {
+        "n": 2548,
+        "review": 769,
+        "review_rate": 0.30180533751962324,
+        "review_precision": 0.8803641092327699,
+        "review_precision_ci95": [
+          0.8555150436668355,
+          0.9014319256283574
+        ],
+        "recall": 0.791812865497076,
+        "recall_ci95": [
+          0.7633225320644358,
+          0.8176927355091564
+        ],
+        "by_type": {
+          "4.2_fraud": {
+            "n": 662,
+            "recall": 0.7885196374622356,
+            "recall_ci95": [
+              0.7557931422674473,
+              0.8179170029022147
+            ]
+          },
+          "4.1_high": {
+            "n": 193,
+            "recall": 0.8031088082901554,
+            "recall_ci95": [
+              0.741328653559124,
+              0.853058325184907
+            ]
+          }
+        }
+      },
+      "gold_route_upper_bound": {
+        "n": 2548,
+        "review": 861,
+        "review_rate": 0.33791208791208793,
+        "review_precision": 0.9024390243902439,
+        "review_precision_ci95": [
+          0.8807953700850067,
+          0.9205075657675151
+        ],
+        "recall": 0.9087719298245615,
+        "recall_ci95": [
+          0.8876001917486581,
+          0.9262869265558332
+        ],
+        "by_type": {
+          "4.2_fraud": {
+            "n": 662,
+            "recall": 0.945619335347432,
+            "recall_ci95": [
+              0.9256332377611949,
+              0.9604635833123669
+            ]
+          },
+          "4.1_high": {
+            "n": 193,
+            "recall": 0.7823834196891192,
+            "recall_ci95": [
+              0.7189668658694022,
+              0.8347782681741824
+            ]
+          }
+        }
+      },
+      "cleared_total": 281,
+      "cleared_fp": 149,
+      "cleared_tp": 132
+    },
+    {
+      "loan_threshold": 0.3,
+      "split": "gate",
+      "predicted_route": {
+        "n": 1204,
+        "review": 409,
+        "review_rate": 0.33970099667774084,
+        "review_precision": 0.9535452322738386,
+        "review_precision_ci95": [
+          0.9285888805987437,
+          0.9700611751872794
+        ],
+        "recall": 0.7831325301204819,
+        "recall_ci95": [
+          0.7448439740507296,
+          0.8170864823581288
+        ],
+        "by_type": {
+          "4.2_fraud": {
+            "n": 371,
+            "recall": 0.77088948787062,
+            "recall_ci95": [
+              0.7254784293014052,
+              0.8107482747360173
+            ]
+          },
+          "4.1_high": {
+            "n": 127,
+            "recall": 0.8188976377952756,
+            "recall_ci95": [
+              0.7428879200949879,
+              0.8761819124341866
+            ]
+          }
+        }
+      },
+      "gold_route_upper_bound": {
+        "n": 1204,
+        "review": 469,
+        "review_rate": 0.38953488372093026,
+        "review_precision": 0.9616204690831557,
+        "review_precision_ci95": [
+          0.9401529237103499,
+          0.9755874199556602
+        ],
+        "recall": 0.9056224899598394,
+        "recall_ci95": [
+          0.8767514390967497,
+          0.9282836828506931
+        ],
+        "by_type": {
+          "4.2_fraud": {
+            "n": 371,
+            "recall": 0.9380053908355795,
+            "recall_ci95": [
+              0.9086953252680181,
+              0.9583379026531873
+            ]
+          },
+          "4.1_high": {
+            "n": 127,
+            "recall": 0.8110236220472441,
+            "recall_ci95": [
+              0.7341929595002437,
+              0.8695911981516673
+            ]
+          }
+        }
+      },
+      "cleared_total": 124,
+      "cleared_fp": 44,
+      "cleared_tp": 80
+    },
+    {
+      "loan_threshold": 0.3,
+      "split": "external",
+      "predicted_route": {
+        "n": 2088,
+        "review": 172,
+        "review_rate": 0.08237547892720307,
+        "review_precision": 0.43023255813953487,
+        "review_precision_ci95": [
+          0.35856159628157713,
+          0.5049518199459757
+        ],
+        "recall": 0.7956989247311828,
+        "recall_ci95": [
+          0.7028149970672777,
+          0.8651235766569649
+        ],
+        "by_type": {
+          "4.2_fraud": {
+            "n": 69,
+            "recall": 0.8405797101449275,
+            "recall_ci95": [
+              0.7366551828518044,
+              0.9085817572223196
+            ]
+          },
+          "4.1_high": {
+            "n": 24,
+            "recall": 0.6666666666666666,
+            "recall_ci95": [
+              0.4670631683813174,
+              0.8202780967270225
+            ]
+          }
+        }
+      },
+      "gold_route_upper_bound": {
+        "n": 2088,
+        "review": 169,
+        "review_rate": 0.08093869731800767,
+        "review_precision": 0.48520710059171596,
+        "review_precision_ci95": [
+          0.4110269684978435,
+          0.5600447868893463
+        ],
+        "recall": 0.8817204301075269,
+        "recall_ci95": [
+          0.8005014459532714,
+          0.9326556219452965
+        ],
+        "by_type": {
+          "4.2_fraud": {
+            "n": 69,
+            "recall": 0.9710144927536232,
+            "recall_ci95": [
+              0.9003341623693445,
+              0.9920147973076358
+            ]
+          },
+          "4.1_high": {
+            "n": 24,
+            "recall": 0.625,
+            "recall_ci95": [
+              0.42709962442674276,
+              0.7884063244045122
+            ]
+          }
+        }
+      },
+      "cleared_total": 163,
+      "cleared_fp": 148,
+      "cleared_tp": 15
+    }
+  ]
+}

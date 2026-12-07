@@ -232,6 +232,57 @@ gate 结果（冻结后只评分一次，578 条：涉诈 514 / 正常 64）：
 - **判读**：在 FPR10 约束下，4.1+主头 2D OR 把 external 从 0.892 提到 **0.903**、4.1 高从 0.792 提到 **0.875**，代价是 4.2 0.928→0.913；gate 0.898 仍差 0.2pp，external 点估计过 0.90 但 CI 下界 0.826，不能算统计证明。若业务能接受 external FPR 12.3%，无约束 OR 可达 0.957（4.2 0.971、4.1 高 0.917），但违反 FPR10。
 - **产物**：`eval/probe_41high_v2.py`、`eval/combine_41_main.py`、`eval/report_41high_v2.py`、`runs/v2/gate_results_41high_v2.json`、`runs/v2/combine_41_main.json`、`runs/v2/report_41high_v2.md`、`runs/v2/report_41_main.md`。
 
+### 2.11 场景路由 + 二阶段分诊（2026-12-03，已完成）
+
+目的：Stage 1 保留 OR @各自 dev FPR10（external 335 条标记 / 16.0%，recall 0.957），用场景路由把「贷款相关」中的低分误报自动清除、其余类别保留复核，减少复核量。
+
+- **路由头**（loan vs rest，layer 32 / L2 0.1 / balanced）：Dev bal 0.899 / acc 0.913 / loan recall 0.935；全量 external loan recall 0.953、precision 0.996。**但 flagged 子集明显更难**：external loan recall **0.621** / precision 0.949；gate 0.693 / 0.681；dev 0.660 / 0.718。全量指标会高估分诊效果。
+- **预测类别分诊（自动清除 predicted loan 且 score<阈值，其余保留）**：
+  - external 阈值 0.10：复核 **283（13.6%）**，overall **0.935**（4.2 0.942、4.1 高 0.917）；金标类别上界 283 / 0.946。
+  - external 0.15：251（12.0%），0.903（4.2 0.928、4.1 高 0.833）；金标上界 244 / 0.925。
+  - external 0.20：233（11.2%），0.903（4.2 0.928、4.1 高 0.833）；金标上界 210 / 0.914。
+  - external 0.25：218（10.4%），0.882（4.2 0.899、4.1 高 0.833）；金标上界 188 / 0.914。
+  - gate 0.10：507（42.1%），0.926；金标上界 511 / 0.938。
+- **对照全局 2D OR**：external 263（12.6%），overall 0.903（4.2 0.913、4.1 高 0.875）。预测类别分诊在 0.10 下多 20 条复核，换来 overall +3.2pp、4.2 +6.8pp、4.1 高 +4.2pp；在 0.15 下少 12 条复核、overall 持平，但 4.1 高降 4.2pp。
+- **判读**：二阶段分诊**可行且有效**，但当前路由头在 flagged 子集上的 loan recall 只有 0.62–0.69，限制了更激进的压缩；金标类别上界（0.15 → 244/0.925，0.25 → 188/0.914）说明还有空间。
+- **改进方向（2026-12-07 业务确认）**：只保留「用 flagged 集/难负例训练路由头」；**不引入 Agent `scene_category`**；3 类（loan / mixed / high-precision）路由以后再考虑。建议 1/3/4 采纳：0.10 阈值先影子运行、保留 Stage 1 OR、在目标流量复核。
+- **flagged 训练结果（2026-12-07）**：`--train-mode flagged`（layer 32 / L2 0.1 / none）在 flagged 子集上 loan recall 显著提高（external 0.891 / gate 0.886 / dev 0.894），但 precision 下降（external 0.917 / gate 0.495 / dev 0.572）。分诊 external：0.10 → 281（13.5%）/ 0.935（与全量训练 283 / 0.935 基本持平）；0.15 → 241（11.5%）/ 0.892（全量 251 / 0.903）；0.20 → 210（10.1%）/ 0.871（全量 233 / 0.903，金标上界 210 / 0.914）；0.25 → 188（9.0%）/ 0.849（金标 188 / 0.914）。**flagged-only 训练提高了 loan 召回，但 precision 下降导致激进阈值下 TP 损失更大；0.10 没有净收益。** 下一步仍可在「flagged/难负例」框架内做 precision-aware 的选型/难例挖掘（不再引入 Agent 类别；3 类路由以后再考虑）。
+- **产物（flagged）**：`runs/v2/scene_router_flagged.json`、`runs/v2/scene_router_flagged_report.md`。
+- **限制**：Stage 1 的 12.3% FPR 不变；自动清除是静默漏判；external 正例少；必须在目标流量上复核；预测类别与金标上界的差距就是路由误差的代价。
+- **产物**：`eval/scene_router.py`、`runs/v2/scene_router.json`、`runs/v2/scene_router_report.md`。
+
+### 2.12 下一轮修正与影子冻结（2026-12-07，待执行）
+
+- **难例分层（修正）**：gate 的 37 条「假 loan」是**效率难例**（非贷款被误留复核，浪费复核量），不是静默漏判，不能作为提高安全性的主训练集。下一轮难例按两类挖：
+  - **安全难例（主）**：被自动清除的 TP、清除流中人工确认的高风险样本；
+  - **效率难例（次）**：误留复核的非贷款条目。
+- **选型目标（修正）**：不再用「loan recall≥0.85 下最大化 loan precision」。改为在 **dev 固定最终复核率**下最小化 **TP 清除数**；并列时最大化清除 precision、再看复核 precision。每个候选配置在 dev 上输出完整指标：Stage 1 recall → 最终 recall → TP 清除数 → 清除 FP 数 → 复核量 → 复核 precision → 清除 precision，不能只看 loan recall/precision。
+- **停止在 external 上选阈值**：11/15–11/25 已在本轮被反复用于比较（4 个阈值 × 2 个路由头），已相当于 dev；后续只作回顾性分析。选择只在 dev 上做；gate 仅作确认；保留 11/26 之后的新批次或另一批目标流量作最终检查，只看一次。当前仓库 11/26–12/06 尚无数据，最终检查待新批次。
+- **影子冻结配置**：Stage 1 OR（t41=0.0248 / tmain=0.1060）+ 全量训练路由（layer 32 / L2 0.1 / balanced）+ predicted loan 且 `max(p41,pmain)<0.10` 才自动清除；主头保护 `pmain>=tmain` 一律保留（当前 0.10 规则天然满足）。影子期间不调层/不调阈值。
+- **阈值语义（2026-12-07 业务确认：采用 A）**：`p_loan>=0.5` 只是路由头的类别决策，`max(p41,pmain)<0.10` 才是自动清除阈值，二者不是同一尺度，不能互相映射或替换。清除对象是 **predicted 贷款相关**（`p_loan>=0.5`）且低分；**predicted non-loan 一律保留**。不采用“清除 predicted non-loan”的 B 方案——external flagged 的非贷款类别 124 条中有 78 条高风险（ab贷 26、引导加微 29 等），直接清会损失 recall；若以后要做 B，需换 clearability/安全头并重新验证。协议已补「阈值语义」节。
+- **影子必须包含被清除流抽检**：按分数带/日期/场景分层抽样，测实际 TP 清除率；同时抽 Stage 1 未标记流估 FN、抽保留复核估 precision。没有这份数据，下一轮路由训练缺少安全难例监督信号。协议见 `runs/v2/shadow_protocol_v2.md`。
+- **下一轮 flagged 训练**：只改目标，不先加数据规模；以「固定复核量下最小化 TP 清除」为选型标准；安全难例为主、效率难例为辅；不引入 Agent `scene_category`；3 类路由以后再考虑；4.1 正例补充仍留在后续版本，本轮不混入。
+
+### 2.13 下一轮 dev 干跑：clearability 头（2026-12-07，已完成）
+
+- **训练/选型**：cal flagged 8,071（高风险 3,200）；dev flagged 1,050；目标复核 971（38.1%）；层/L2/类权重只在 dev 选；gate 仅确认；external 未使用。
+- **选中**：layer 24 / L2 0.1 / class_weight none / threshold 0.0950。
+- **Dev（选型）**：Stage 1 recall 0.946；复核 971（38.1%），TP 清除 21，清除 FP 58，清除 precision 0.266，复核 precision 0.812；最终 recall **0.922**（4.2 0.926 / 4.1高 0.907）。
+- **Gate（只确认，已修正为仅 Stage 1 flagged 可进复核）**：Stage 1 recall 0.944；复核 502（41.7%），TP 清除 18，清除 FP 13，清除 precision 0.581，复核 precision 0.900；最终 recall **0.908**（4.2 0.911 / 4.1高 0.898）。
+- **对照冻结 loan-router 0.10**：dev 972 复核 / TP 清除 21 / 最终 recall 0.922（基本持平）；gate 507 复核 / TP 清除 9 / 最终 recall 0.926（4.1高 0.937）。**clearability 头在 gate 确认上更差（TP 清除 18 vs 9，最终 recall 0.908 vs 0.926），不采用。**
+- **Dev 复核预算敏感性**：30% → 764 复核 / TP 清除 143 / recall 0.779；35% → 892 / 65 / 0.870；38.1% → 971 / 21 / 0.922；40% → 1,019 / 5 / 0.940。对复核量非常敏感，容量点必须由业务定。
+- **判读**：只改目标、用 gold 标签做 dev 干跑，**没有带来提升**；gate 确认反而变差。这与「需要影子清除流的人工安全难例」一致：当前 gold 标签无法提供清除流分布下的监督信号。**继续冻结 loan-router 0.10 影子配置；clearability 头不部署；下一轮等影子清除流标签后再训练安全难例。**
+- **产物**：`eval/triage_clearability.py`、`runs/v2/triage_clearability.json`、`runs/v2/triage_clearability_report.md`、`runs/v2/triage_clearability/`（head + predictions）。
+
+### 2.14 影子评分与抽样管线（2026-12-07，已完成）
+
+- **冻结配置落地**：`eval/score_triage.py` 应用 Stage 1 OR（t41=0.0247826930 / tmain=0.1060308665）+ 全量 loan-router（layer 32 / L2 0.1 / balanced，`p_loan>=0.5`）+ `max(p41,pmain)<0.10` 清除 + 主头保护（`pmain>=tmain` 保留）；`eval/fit_loan_router.py` 已保存冻结 router 头到 `runs/v2/scene_router/probe_head.npz`。
+- **抽样管线**：`eval/make_triage_shadow_workbook.py` 生成清除流（按分数带分层）、Stage 1 未标记流（按日期/cohort 分层估 FN）、保留复核流三个抽样清单，以及空白复核列的工作簿；`sample_weight` 用于加权估计。
+- **Dry-run（external 11/15–11/25，仅验证管线，不用于选型/上线）**：2,088 条；Stage 1 标记 335；自动清除 52；保留复核 283；未标记 1,753。清除流 52 条全量入册；未标记流抽 300/1,753（按日期权重约 5.8–6.0）；保留复核 283 全量。
+- **Dry-run gold 审计（不是影子结论）**：清除流 TP 2/52 = 3.8%（4.2 2、4.1 高 0）；保留复核最终 recall 87/93 = 0.935（4.2 65/69、4.1 高 22/24）；未标记流 FN 4（4.2 2、4.1 高 2），Stage 1 recall 0.957。与冻结 loan-router 0.10 的 external 283/0.935 一致，说明评分/分诊实现对齐。
+- **限制**：dry-run 用的是已有 external，不是 11/26+ 目标流量；工作簿复核列保持空白，真正的 TP 清除率/FN 需人工标注后按 `sample_weight` 加权计算。**影子仍未开始，等新批次数据。**
+- **产物**：`eval/fit_loan_router.py`、`eval/score_triage.py`、`eval/make_triage_shadow_workbook.py`、`runs/v2/scene_router/probe_head.npz`、`runs/v2/shadow_dryrun/`（`external_predictions.jsonl`、`shadow_workbook.xlsx`、三个 sample CSV、`sampling_summary.json`）。
+
 ---
 
 ## 三、是否值得训：Off-ramp 决策树
