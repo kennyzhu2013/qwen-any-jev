@@ -8,7 +8,6 @@ the final norm, i.e. what the LM head reads.
 from __future__ import annotations
 
 import argparse
-import json
 import os
 import sys
 import time
@@ -17,14 +16,11 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from eval.fileio import load_jsonl  # noqa: E402
 from eval.task import (  # noqa: E402
     CATEGORY_OPTIONS, CATEGORY_QUESTION, CATEGORY_SYSTEM,
     OPTIONS, QUESTION, SYSTEM,
 )
-
-
-def load_jsonl(path: Path) -> list[dict]:
-    return [json.loads(line) for line in path.open(encoding="utf-8") if line.strip()]
 
 
 def render_prompts(tokenizer, rows: list[dict], question: str, options: list[str],
@@ -49,6 +45,8 @@ def main() -> int:
                     help="hidden-state indices; 32 = after final norm for this model")
     ap.add_argument("--device", default="cuda")
     ap.add_argument("--dtype", default="bfloat16")
+    ap.add_argument("--save-dtype", choices=["float16", "float32"], default="float16",
+                    help="on-disk dtype of the feature cache; loaders upcast to float32")
     ap.add_argument("--batch-size", type=int, default=4)
     ap.add_argument("--limit", type=int, default=None)
     ap.add_argument("--hf-endpoint", default="https://hf-mirror.com")
@@ -94,7 +92,7 @@ def main() -> int:
     out.parent.mkdir(parents=True, exist_ok=True)
     np.savez_compressed(
         out,
-        feats=feats.astype(np.float32),
+        feats=feats.astype(args.save_dtype),
         ids=np.asarray([r["id"] for r in rows]),
         labels=np.asarray([r["label"] for r in rows]),
         categories=np.asarray(

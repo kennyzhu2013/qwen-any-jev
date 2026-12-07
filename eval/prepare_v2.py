@@ -27,9 +27,12 @@ from __future__ import annotations
 import argparse
 import collections
 import csv
-import hashlib
 import json
+import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from eval.fileio import sha256_file  # noqa: E402
 
 QUESTION = "请判断该通话是否属于4.2涉诈场景（而非仅属于4.1违规）："
 OPTIONS = ["非涉诈", "涉诈"]
@@ -58,14 +61,6 @@ FRAUD_TYPE_OPTIONS = [
 ]
 RISK_LEVELS = ["合规", "低风险", "中风险", "高风险"]
 LABELS = ["非涉诈", "涉诈"]
-
-
-def sha256_file(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as fh:
-        for chunk in iter(lambda: fh.read(1 << 20), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
 
 
 def jsonl_write(path: Path, rows: list[dict]) -> None:

@@ -19,6 +19,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from eval.fileio import load_features  # noqa: E402
 from eval.metrics import summarize_binary, summarize_multiclass  # noqa: E402
 from eval.task import CATEGORY_OPTIONS, OPTIONS  # noqa: E402
 
@@ -112,7 +113,7 @@ def main() -> int:
     ap.add_argument("--seed", type=int, default=20261103)
     args = ap.parse_args()
 
-    data = np.load(args.features, allow_pickle=True)
+    data = load_features(args.features)
     feats = data["feats"]
     ids = data["ids"].astype(str)
     labels = data["labels"].astype(str)

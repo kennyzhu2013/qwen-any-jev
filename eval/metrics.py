@@ -124,29 +124,30 @@ def roc_auc(y: np.ndarray, score: np.ndarray) -> float:
 
 
 def recall_at_fpr(y: np.ndarray, score: np.ndarray, max_fpr: float) -> dict:
-    """Fraud recall at the largest threshold whose normal FPR is <= max_fpr.
+    """Fraud recall at the lowest threshold (``score >= t``) whose normal FPR is <= max_fpr.
 
-    With small normal counts the achievable FPR grid is coarse; return the
-    achieved FPR alongside the recall and threshold.
+    FPR and recall are both non-increasing in the threshold, so the lowest
+    admissible threshold maximises recall under the FPR budget.  With small
+    normal counts the achievable FPR grid is coarse; return the achieved FPR
+    alongside the recall and threshold.
     """
     y = np.asarray(y, dtype=int)
     score = np.asarray(score, dtype=float)
     n_pos, n_neg = int(y.sum()), int((1 - y).sum())
     if n_pos == 0 or n_neg == 0:
         return {"max_fpr": max_fpr, "threshold": None, "fpr": None, "recall": None}
-    # Candidate thresholds: just above each distinct score, descending.
+    neg_sorted = np.sort(score[y == 0])
+    pos_sorted = np.sort(score[y == 1])
     uniq = np.unique(score)[::-1]
-    best = None
-    for t in uniq:
-        pred = score >= t
-        fpr = float(pred[y == 0].mean())
-        if fpr <= max_fpr + 1e-12:
-            recall = float(pred[y == 1].mean())
-            best = {"max_fpr": max_fpr, "threshold": float(t), "fpr": fpr, "recall": recall}
-            break
-    if best is None:
-        best = {"max_fpr": max_fpr, "threshold": float(uniq[-1]), "fpr": 0.0, "recall": 0.0}
-    return best
+    fpr = (n_neg - np.searchsorted(neg_sorted, uniq, side="left")) / n_neg
+    admissible = np.flatnonzero(fpr <= max_fpr + 1e-12)
+    if len(admissible) == 0:
+        return {"max_fpr": max_fpr, "threshold": float(np.nextafter(uniq[0], np.inf)),
+                "fpr": 0.0, "recall": 0.0}
+    i = int(admissible[-1])
+    t = float(uniq[i])
+    recall = (n_pos - int(np.searchsorted(pos_sorted, t, side="left"))) / n_pos
+    return {"max_fpr": max_fpr, "threshold": t, "fpr": float(fpr[i]), "recall": float(recall)}
 
 
 def summarize_binary(

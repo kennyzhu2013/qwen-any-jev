@@ -27,6 +27,7 @@ from openpyxl.utils import get_column_letter
 from openpyxl.worksheet.datavalidation import DataValidation
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from eval.fileio import load_jsonl  # noqa: E402
 from eval.score_external import load_thresholds  # noqa: E402
 
 THRESHOLD = 0.5  # overwritten from --gate-results in main()
@@ -52,10 +53,6 @@ def safe(value) -> str:
     if text and text[0] in "=+-@":
         text = "'" + text
     return text
-
-
-def load_jsonl(path: Path) -> list[dict]:
-    return [json.loads(line) for line in path.open(encoding="utf-8") if line.strip()]
 
 
 def write_table(ws, rows: list[dict], preds: dict[str, dict]) -> None:

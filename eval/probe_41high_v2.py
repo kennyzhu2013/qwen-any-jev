@@ -27,6 +27,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from eval.fileio import load_features  # noqa: E402
 from eval.metrics import summarize_binary  # noqa: E402
 from eval.probe import fit_logistic, predict, standardize, threshold_for_fpr  # noqa: E402
 
@@ -147,7 +148,7 @@ def main() -> int:
     ap.add_argument("--external-split", default="external")
     args = ap.parse_args()
 
-    data = np.load(args.features, allow_pickle=True)
+    data = load_features(args.features)
     feats = data["feats"]
     ids = data["ids"].astype(str)
     labels = data["labels"].astype(str)

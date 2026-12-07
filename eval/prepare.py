@@ -27,6 +27,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from fileio import sha256_file  # noqa: E402
 from task import CATEGORY_OPTIONS, CATEGORY_QUESTION, OPTIONS, QUESTION  # noqa: E402
 
 LABELS = ("正常", "涉诈")
@@ -125,14 +126,6 @@ def jsonl_write(path: Path, rows: list[dict]) -> None:
     with path.open("w", encoding="utf-8") as fh:
         for row in rows:
             fh.write(json.dumps(row, ensure_ascii=False) + "\n")
-
-
-def sha256_file(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as fh:
-        for chunk in iter(lambda: fh.read(1 << 20), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
 
 
 def render_readme(stats: dict, split_counts: dict, source_sha: str) -> str:

@@ -22,6 +22,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from eval.fileio import load_jsonl  # noqa: E402
 from eval.frontier import sweep  # noqa: E402
 from eval.metrics import (  # noqa: E402
     mcnemar_exact, paired_bootstrap_diff, summarize_binary,
@@ -34,10 +35,6 @@ CONFIG_LABELS = {
     "probe@fpr5": "probe@FPR5%",
     "probe@fpr10": "probe@FPR10%",
 }
-
-
-def load_jsonl(path: Path) -> list[dict]:
-    return [json.loads(line) for line in path.open(encoding="utf-8") if line.strip()]
 
 
 def load_predictions(path: Path) -> dict[str, dict]:

@@ -47,7 +47,7 @@ def main() -> int:
     out.parent.mkdir(parents=True, exist_ok=True)
     np.savez_compressed(
         out,
-        feats=feats.astype(np.float32),
+        feats=feats,
         ids=ids,
         labels=labels,
         categories=categories,
