@@ -18,6 +18,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from eval.fileio import load_features  # noqa: E402
 from eval.probe import fit_logistic, predict, standardize  # noqa: E402
 
 
@@ -33,7 +34,7 @@ def main() -> int:
     ap.add_argument("--seed", type=int, default=20261201)
     args = ap.parse_args()
 
-    data = np.load(args.features, allow_pickle=True)
+    data = load_features(args.features)
     feats = data["feats"]
     ids = data["ids"].astype(str)
     splits = data["splits"].astype(str)
