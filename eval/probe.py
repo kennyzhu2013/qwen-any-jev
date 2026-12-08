@@ -11,7 +11,6 @@ self-implemented replacement described in Plan.md.
 from __future__ import annotations
 
 import argparse
-import itertools
 import json
 import sys
 from pathlib import Path
@@ -19,63 +18,12 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from eval.fileio import load_features  # noqa: E402
+from eval.fileio import load_features, write_jsonl  # noqa: E402
+from eval.heads import (  # noqa: E402
+    fit_head, grid_search, parse_grid, save_head, threshold_for_fpr,
+)
 from eval.metrics import summarize_binary, summarize_multiclass  # noqa: E402
 from eval.task import CATEGORY_OPTIONS, OPTIONS  # noqa: E402
-
-
-def standardize(train_x: np.ndarray, other_x: np.ndarray, clip: float = 10.0):
-    mean = train_x.mean(axis=0, keepdims=True)
-    std = train_x.std(axis=0, keepdims=True)
-    std = np.maximum(std, 1e-6)
-    z_train = np.clip((train_x - mean) / std, -clip, clip)
-    z_other = np.clip((other_x - mean) / std, -clip, clip)
-    return z_train, z_other, mean.squeeze(0), std.squeeze(0)
-
-
-def fit_logistic(x: np.ndarray, y: np.ndarray, *, k: int, l2: float,
-                 class_weight: str, max_iter: int = 300, seed: int = 20261103):
-    import torch
-    import torch.nn.functional as F
-
-    torch.manual_seed(seed)
-    torch.use_deterministic_algorithms(True, warn_only=True)
-    x_t = torch.as_tensor(x, dtype=torch.float32)
-    y_t = torch.as_tensor(y, dtype=torch.long)
-    model = torch.nn.Linear(x.shape[1], k)
-    torch.nn.init.zeros_(model.weight)
-    torch.nn.init.zeros_(model.bias)
-    if class_weight == "balanced":
-        counts = np.bincount(y, minlength=k).astype(np.float64)
-        w = len(y) / (k * np.maximum(counts, 1.0))
-        weight = torch.as_tensor(w, dtype=torch.float32)
-    else:
-        weight = None
-    opt = torch.optim.LBFGS(
-        model.parameters(), lr=1.0, max_iter=max_iter, history_size=10,
-        line_search_fn="strong_wolfe",
-    )
-
-    def closure():
-        opt.zero_grad()
-        logits = model(x_t)
-        loss = F.cross_entropy(logits, y_t, weight=weight)
-        loss = loss + 0.5 * l2 * (model.weight ** 2).sum()
-        loss.backward()
-        return loss
-
-    opt.step(closure)
-    with torch.no_grad():
-        probs = torch.softmax(model(x_t), dim=-1).cpu().numpy().astype(np.float64)
-    return model, probs
-
-
-def predict(model, x: np.ndarray) -> np.ndarray:
-    import torch
-
-    with torch.no_grad():
-        logits = model(torch.as_tensor(x, dtype=torch.float32))
-        return torch.softmax(logits, dim=-1).cpu().numpy().astype(np.float64)
 
 
 def accuracy_metrics(labels, probs, options, task: str) -> dict:
@@ -83,23 +31,6 @@ def accuracy_metrics(labels, probs, options, task: str) -> dict:
     if task == "binary":
         return summarize_binary(labels, answers, probs, options)
     return summarize_multiclass(labels, answers, probs, options)
-
-
-def threshold_for_fpr(normal_scores: np.ndarray, max_fpr: float) -> float:
-    """Largest threshold whose empirical FPR on normal dev scores is <= max_fpr."""
-    scores = np.sort(np.asarray(normal_scores, dtype=float))
-    n = len(scores)
-    if n == 0:
-        return 0.5
-    # Allow at most floor(max_fpr*n) false positives; threshold just above the
-    # (n - allowed)-th largest normal score.
-    allowed = int(np.floor(max_fpr * n))
-    idx = n - allowed - 1
-    if idx < 0:
-        return 0.5
-    if idx >= n - 1:
-        return float(scores[-1] + 1e-9)
-    return float((scores[idx] + scores[idx + 1]) / 2.0)
 
 
 def main() -> int:
@@ -141,49 +72,39 @@ def main() -> int:
     print(f"rows cal={train_mask.sum()} dev={dev_mask.sum()} gate={gate_mask.sum()} "
           f"layers={layers} options={options}", flush=True)
 
-    grid = []
-    best = None
-    for layer in layers:
-        x_all = feats[:, layers.index(layer), :]
-        x_train_raw, x_dev_raw = x_all[train_mask], x_all[dev_mask]
-        z_train, z_dev, _, _ = standardize(x_train_raw, x_dev_raw)
-        y_train, y_dev = y[train_mask], y[dev_mask]
-        labels_train = labels[train_mask].tolist()
-        labels_dev = labels[dev_mask].tolist()
-        for cw, l2 in itertools.product(
-            [x.strip() for x in args.class_weight.split(",") if x.strip()],
-            [float(x) for x in args.l2.split(",") if x.strip()],
-        ):
-            model, _ = fit_logistic(z_train, y_train, k=k, l2=l2,
-                                    class_weight=cw, max_iter=args.max_iter,
-                                    seed=args.seed)
-            dev_probs = predict(model, z_dev)
-            metrics = accuracy_metrics(labels_dev, dev_probs, options, args.task)
-            score = (
-                metrics["balanced_accuracy"] if args.task == "binary"
-                else metrics["macro_f1"]
-            )
-            row = {
-                "layer": layer, "l2": l2, "class_weight": cw,
-                "dev_score": float(score),
-                "dev_accuracy": float(metrics["accuracy"]),
-                "dev_macro_tpr": float(metrics.get("macro_tpr", metrics.get("macro_recall", 0))),
-                "dev_fraud_recall": metrics.get("fraud_recall"),
-                "dev_normal_recall": metrics.get("normal_recall_tnr"),
-                "dev_ece": metrics.get("ece_10bin"),
-                "dev_nll": metrics.get("nll"),
-            }
-            grid.append(row)
-            # Rank by balanced accuracy / macro F1, then fraud recall, then -ECE.
-            key = (row["dev_score"], row["dev_fraud_recall"] or 0.0, -row["dev_ece"])
-            if best is None or key > best[0]:
-                best = (key, layer, l2, cw, metrics)
-            print(f"layer={layer:>2} l2={l2:<6g} cw={cw:<8} "
-                  f"score={row['dev_score']:.4f} acc={row['dev_accuracy']:.4f} "
-                  f"fraud_recall={row['dev_fraud_recall']} "
-                  f"normal_recall={row['dev_normal_recall']}", flush=True)
+    labels_dev = labels[dev_mask].tolist()
 
-    _, best_layer, best_l2, best_cw, best_dev_metrics = best
+    def evaluate(dev_probs, _y_dev):
+        metrics = accuracy_metrics(labels_dev, dev_probs, options, args.task)
+        score = (
+            metrics["balanced_accuracy"] if args.task == "binary"
+            else metrics["macro_f1"]
+        )
+        return {
+            "dev_score": float(score),
+            "dev_accuracy": float(metrics["accuracy"]),
+            "dev_macro_tpr": float(metrics.get("macro_tpr", metrics.get("macro_recall", 0))),
+            "dev_fraud_recall": metrics.get("fraud_recall"),
+            "dev_normal_recall": metrics.get("normal_recall_tnr"),
+            "dev_ece": metrics.get("ece_10bin"),
+            "dev_nll": metrics.get("nll"),
+        }, metrics
+
+    result = grid_search(
+        feats, layers, y, train_mask, dev_mask,
+        configs=parse_grid(args.l2, args.class_weight), evaluate=evaluate,
+        # Rank by balanced accuracy / macro F1, then fraud recall, then -ECE.
+        key=lambda r: (r["dev_score"], r["dev_fraud_recall"] or 0.0, -r["dev_ece"]),
+        k=k, max_iter=args.max_iter, seed=args.seed,
+        log=lambda r: (f"layer={r['layer']:>2} l2={r['l2']:<6g} cw={r['class_weight']:<8} "
+                       f"score={r['dev_score']:.4f} acc={r['dev_accuracy']:.4f} "
+                       f"fraud_recall={r['dev_fraud_recall']} "
+                       f"normal_recall={r['dev_normal_recall']}"),
+    )
+    grid = result.grid
+    best_layer, best_l2, best_cw = (result.best["layer"], result.best["l2"],
+                                    result.best["class_weight"])
+    best_dev_metrics = result.best_payload
     print(f"\nselected layer={best_layer} l2={best_l2} cw={best_cw}")
     print(f"dev metrics: {json.dumps(best_dev_metrics, ensure_ascii=False)[:1000]}")
 
@@ -191,43 +112,27 @@ def main() -> int:
     out_dir.mkdir(parents=True, exist_ok=True)
 
     def refit(layer: int, l2: float, cw: str):
-        x_all = feats[:, layers.index(layer), :]
-        z_train, z_other, mean, std = standardize(x_all[train_mask], x_all)
-        model, _ = fit_logistic(z_train, y[train_mask], k=k, l2=l2,
-                                class_weight=cw, max_iter=args.max_iter,
-                                seed=args.seed)
-        probs_all = predict(model, z_other)
+        head, probs_all = fit_head(feats, layers, y, train_mask, layer=layer, l2=l2,
+                                   class_weight=cw, k=k, max_iter=args.max_iter,
+                                   seed=args.seed, options=options)
         thresholds = {"argmax": 0.5}
         if args.task == "binary":
             normal_dev = probs_all[dev_mask][y[dev_mask] == 0, 1]
             for target in (0.05, 0.10):
                 thresholds[f"fpr_{int(target * 100)}"] = threshold_for_fpr(normal_dev, target)
-        return model, mean, std, probs_all, thresholds
-
-    def save_head(path: Path, model, mean, std, layer, l2, cw):
-        np.savez_compressed(
-            path,
-            weight=model.weight.detach().cpu().numpy(),
-            bias=model.bias.detach().cpu().numpy(),
-            mean=mean, std=std, layer=np.asarray(layer),
-            l2=np.asarray(l2), class_weight=np.asarray(cw),
-            options=np.asarray(options),
-        )
+        return head, probs_all, thresholds
 
     def save_predictions(path: Path, probs_all):
-        with path.open("w", encoding="utf-8") as fh:
-            for i, row_id in enumerate(ids):
-                rec = {
-                    "id": row_id,
-                    "split": splits[i],
-                    "label": labels[i],
-                    "probs": [float(x) for x in probs_all[i]],
-                    "answer": options[int(probs_all[i].argmax())],
-                }
-                fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
+        write_jsonl(path, ({
+            "id": row_id,
+            "split": splits[i],
+            "label": labels[i],
+            "probs": [float(x) for x in probs_all[i]],
+            "answer": options[int(probs_all[i].argmax())],
+        } for i, row_id in enumerate(ids)))
 
-    model, mean, std, probs_all, thresholds = refit(best_layer, best_l2, best_cw)
-    save_head(out_dir / "probe_head.npz", model, mean, std, best_layer, best_l2, best_cw)
+    head, probs_all, thresholds = refit(best_layer, best_l2, best_cw)
+    save_head(out_dir / "probe_head.npz", head)
     save_predictions(out_dir / "predictions.jsonl", probs_all)
 
     # Secondary, risk-first operating point: among configs whose dev fraud
@@ -239,11 +144,10 @@ def main() -> int:
         if candidates:
             rf = max(candidates, key=lambda r: (
                 r["dev_normal_recall"] or 0.0, r["dev_score"], -r["dev_ece"]))
-            rf_model, rf_mean, rf_std, rf_probs, rf_thresholds = refit(
+            rf_head, rf_probs, rf_thresholds = refit(
                 rf["layer"], rf["l2"], rf["class_weight"])
             rf_metrics = accuracy_metrics(labels_dev, rf_probs[dev_mask], options, args.task)
-            save_head(out_dir / "probe_head_riskfirst.npz", rf_model, rf_mean, rf_std,
-                      rf["layer"], rf["l2"], rf["class_weight"])
+            save_head(out_dir / "probe_head_riskfirst.npz", rf_head)
             save_predictions(out_dir / "predictions_riskfirst.jsonl", rf_probs)
             risk_first = {
                 "layer": rf["layer"], "l2": rf["l2"],

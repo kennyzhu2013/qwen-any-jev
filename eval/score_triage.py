@@ -17,29 +17,19 @@ from __future__ import annotations
 import argparse
 import collections
 import json
+import sys
 from pathlib import Path
 
 import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from eval.fileio import load_features, load_jsonl  # noqa: E402
+from eval.heads import head_probs, load_head  # noqa: E402
 
 T41 = 0.02478269301354885
 TMAIN = 0.10603086650371552
 TLOAN = 0.5
 TCLEAR = 0.10
-
-
-def load_jsonl(path: Path) -> list[dict]:
-    return [json.loads(line) for line in path.open(encoding="utf-8") if line.strip()]
-
-
-def logits_from_head(head: dict, x: np.ndarray) -> np.ndarray:
-    z = np.clip((x - head["mean"]) / np.maximum(head["std"], 1e-6), -10.0, 10.0)
-    return z @ head["weight"].T + head["bias"]
-
-
-def softmax(logits: np.ndarray) -> np.ndarray:
-    logits = logits - logits.max(axis=1, keepdims=True)
-    e = np.exp(logits)
-    return e / e.sum(axis=1, keepdims=True)
 
 
 def main() -> int:
@@ -54,7 +44,7 @@ def main() -> int:
                     help="optional split filter; default scores all rows")
     args = ap.parse_args()
 
-    data = np.load(args.features, allow_pickle=True)
+    data = load_features(args.features)
     feats = data["feats"]
     ids = data["ids"].astype(str)
     splits = data["splits"].astype(str)
@@ -62,12 +52,7 @@ def main() -> int:
     gold = {r["id"]: r for r in load_jsonl(Path(args.goldens))}
 
     def prob(head_path: str) -> np.ndarray:
-        h = np.load(head_path, allow_pickle=True)
-        layer = int(h["layer"])
-        x = feats[:, layers.index(layer), :]
-        return softmax(logits_from_head(
-            {"weight": h["weight"], "bias": h["bias"],
-             "mean": h["mean"], "std": h["std"]}, x))[:, 1]
+        return head_probs(load_head(head_path), feats, layers, dtype=np.float32)[:, 1]
 
     p41 = prob(args.p41_head)
     pmain = prob(args.main_head)

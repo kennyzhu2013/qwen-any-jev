@@ -25,13 +25,8 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from eval.fileio import load_features  # noqa: E402
+from eval.heads import head_probs, load_head  # noqa: E402
 from eval.metrics import wilson_ci  # noqa: E402
-
-
-def softmax(logits: np.ndarray) -> np.ndarray:
-    z = logits - logits.max(axis=1, keepdims=True)
-    e = np.exp(z)
-    return e / e.sum(axis=1, keepdims=True)
 
 
 def load_thresholds(path: Path) -> dict[str, float]:
@@ -62,23 +57,17 @@ def main() -> int:
     args = ap.parse_args()
 
     data = load_features(args.features)
-    head = np.load(args.head, allow_pickle=True)
+    head = load_head(args.head)
     feats = data["feats"]
     ids = [str(x) for x in data["ids"]]
     labels = [str(x) for x in data["labels"]]
     splits = [str(x) for x in data["splits"]]
     layers = [int(x) for x in data["layers"]]
-    layer = int(head["layer"])
+    layer = head.layer
     if layer not in layers:
         raise SystemExit(f"head layer {layer} not in feature layers {layers}")
-
-    x = feats[:, layers.index(layer), :].astype(np.float64)
-    mean = head["mean"].astype(np.float64)
-    std = np.maximum(head["std"].astype(np.float64), 1e-6)
-    z = np.clip((x - mean) / std, -10.0, 10.0)
-    logits = z @ head["weight"].astype(np.float64).T + head["bias"].astype(np.float64)
-    probs = softmax(logits)
-    options = [str(x) for x in head["options"]]
+    probs = head_probs(head, feats, layers, dtype=np.float64)
+    options = head.options or []
     if len(options) != 2:
         raise SystemExit(f"unexpected head options: {options}")
 

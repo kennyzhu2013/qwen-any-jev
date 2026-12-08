@@ -19,7 +19,6 @@ Outputs ``runs/v2/probe_41high_v2/`` and
 from __future__ import annotations
 
 import argparse
-import itertools
 import json
 import sys
 from pathlib import Path
@@ -27,68 +26,54 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from eval.fileio import load_features  # noqa: E402
-from eval.metrics import summarize_binary  # noqa: E402
-from eval.probe import fit_logistic, predict, standardize, threshold_for_fpr  # noqa: E402
+from eval.fileio import load_features, write_jsonl  # noqa: E402
+from eval.heads import (  # noqa: E402
+    fit_head, grid_search, parse_grid, save_head, threshold_for_fpr,
+)
 
 TARGET_FPR = 0.10
 TARGET_RECALL = 0.90
 
 
-def fit_head(feats, layers, y, train_mask, dev_mask, args, name):
+def select_head(feats, layers, y, train_mask, dev_mask, args, name, options):
     """Select layer/L2/cw on dev recall at dev-negative FPR<=10%."""
-    grid = []
-    best = None
-    for layer in layers:
-        x_all = feats[:, layers.index(layer), :]
-        z_train, z_dev, _, _ = standardize(x_all[train_mask], x_all[dev_mask])
-        y_train, y_dev = y[train_mask], y[dev_mask]
-        for cw, l2 in itertools.product(
-            [x.strip() for x in args.class_weight.split(",") if x.strip()],
-            [float(x) for x in args.l2.split(",") if x.strip()],
-        ):
-            model, _ = fit_logistic(z_train, y_train, k=2, l2=l2,
-                                    class_weight=cw, max_iter=args.max_iter,
-                                    seed=args.seed)
-            dev_probs = predict(model, z_dev)
-            neg = y_dev == 0
-            if not neg.any() or (y_dev == 1).sum() == 0:
-                continue
-            th = threshold_for_fpr(dev_probs[neg, 1], TARGET_FPR)
-            pred = dev_probs[:, 1] >= th
-            tp = int((pred & (y_dev == 1)).sum())
-            fn = int(((~pred) & (y_dev == 1)).sum())
-            fp = int((pred & neg).sum())
-            tn = int(((~pred) & neg).sum())
-            recall = tp / max(tp + fn, 1)
-            fpr = fp / max(fp + tn, 1)
-            row = {
-                "layer": layer, "l2": l2, "class_weight": cw,
-                "threshold_fpr10": float(th),
-                "dev_recall": float(recall),
-                "dev_fpr": float(fpr),
-            }
-            grid.append(row)
-            key = (recall, -abs(fpr - TARGET_FPR), -float(l2))
-            if best is None or key > best[0]:
-                best = (key, layer, l2, cw, row)
-            print(f"[{name}] layer={layer:>2} l2={l2:<6g} cw={cw:<8} "
-                  f"recall={recall:.4f} fpr={fpr:.4f}", flush=True)
-    if best is None:
+    def evaluate(dev_probs, y_dev):
+        neg = y_dev == 0
+        if not neg.any() or (y_dev == 1).sum() == 0:
+            return None
+        th = threshold_for_fpr(dev_probs[neg, 1], TARGET_FPR)
+        pred = dev_probs[:, 1] >= th
+        tp = int((pred & (y_dev == 1)).sum())
+        fn = int(((~pred) & (y_dev == 1)).sum())
+        fp = int((pred & neg).sum())
+        tn = int(((~pred) & neg).sum())
+        return {
+            "threshold_fpr10": float(th),
+            "dev_recall": float(tp / max(tp + fn, 1)),
+            "dev_fpr": float(fp / max(fp + tn, 1)),
+        }
+
+    result = grid_search(
+        feats, layers, y, train_mask, dev_mask,
+        configs=parse_grid(args.l2, args.class_weight), evaluate=evaluate,
+        key=lambda r: (r["dev_recall"], -abs(r["dev_fpr"] - TARGET_FPR), -float(r["l2"])),
+        max_iter=args.max_iter, seed=args.seed,
+        log=lambda r: (f"[{name}] layer={r['layer']:>2} l2={r['l2']:<6g} "
+                       f"cw={r['class_weight']:<8} "
+                       f"recall={r['dev_recall']:.4f} fpr={r['dev_fpr']:.4f}"),
+    )
+    if result.best is None:
         raise SystemExit(f"{name}: no valid config")
-    _, best_layer, best_l2, best_cw, best_row = best
-    x_all = feats[:, layers.index(best_layer), :]
-    z_train, z_all, mean, std = standardize(x_all[train_mask], x_all)
-    model, _ = fit_logistic(z_train, y[train_mask], k=2, l2=best_l2,
-                            class_weight=best_cw, max_iter=args.max_iter,
-                            seed=args.seed)
-    probs = predict(model, z_all)
+    best = result.best
+    head, probs = fit_head(feats, layers, y, train_mask, layer=best["layer"], l2=best["l2"],
+                           class_weight=best["class_weight"], max_iter=args.max_iter,
+                           seed=args.seed, options=options)
     dev_neg = dev_mask & (y == 0)
     threshold = threshold_for_fpr(probs[dev_neg, 1], TARGET_FPR)
     return {
-        "model": model, "probs": probs, "mean": mean, "std": std,
-        "layer": best_layer, "l2": best_l2, "class_weight": best_cw,
-        "threshold": float(threshold), "grid": grid, "best": best_row,
+        "head": head, "probs": probs,
+        "layer": best["layer"], "l2": best["l2"], "class_weight": best["class_weight"],
+        "threshold": float(threshold), "grid": result.grid, "best": best,
     }
 
 
@@ -172,12 +157,12 @@ def main() -> int:
     dev41 = (splits == "dev") & mask41
     gate41_mask = (splits == "gate") & mask41
     ext41_mask = (splits == args.external_split) & mask41
-    head41 = fit_head(feats, layers, y, train41, dev41, args, "4.1")
+    head41 = select_head(feats, layers, y, train41, dev41, args, "4.1", options)
 
     # 4.2 head: all rows; positive = is_fraud.
     train42 = splits == "cal"
     dev42 = splits == "dev"
-    head42 = fit_head(feats, layers, is_fraud, train42, dev42, args, "4.2")
+    head42 = select_head(feats, layers, is_fraud, train42, dev42, args, "4.2", options)
 
     p41 = head41["probs"][:, 1]
     p42 = head42["probs"][:, 1]
@@ -275,27 +260,17 @@ def main() -> int:
     out_dir = Path(args.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     for name, head in (("41", head41), ("42", head42)):
-        np.savez_compressed(
-            out_dir / f"probe_head_{name}.npz",
-            weight=head["model"].weight.detach().cpu().numpy(),
-            bias=head["model"].bias.detach().cpu().numpy(),
-            mean=head["mean"], std=head["std"],
-            layer=np.asarray(head["layer"]), l2=np.asarray(head["l2"]),
-            class_weight=np.asarray(head["class_weight"]),
-            options=np.asarray(options),
-        )
-    with (out_dir / "predictions.jsonl").open("w", encoding="utf-8") as fh:
-        for i, row_id in enumerate(ids):
-            fh.write(json.dumps({
-                "id": row_id, "split": splits[i], "label": labels[i],
-                "is_fraud": int(is_fraud[i]),
-                "p41": float(p41[i]), "p42": float(p42[i]),
-                "decision_head41": bool(p41[i] >= t41),
-                "decision_head42": bool(p42[i] >= t42),
-                "decision_or": bool(d_or[i]),
-                "decision_joint_max": bool(d_joint[i]),
-                "decision_joint_grid": bool(d_grid[i]),
-            }, ensure_ascii=False) + "\n")
+        save_head(out_dir / f"probe_head_{name}.npz", head["head"])
+    write_jsonl(out_dir / "predictions.jsonl", ({
+        "id": row_id, "split": splits[i], "label": labels[i],
+        "is_fraud": int(is_fraud[i]),
+        "p41": float(p41[i]), "p42": float(p42[i]),
+        "decision_head41": bool(p41[i] >= t41),
+        "decision_head42": bool(p42[i] >= t42),
+        "decision_or": bool(d_or[i]),
+        "decision_joint_max": bool(d_joint[i]),
+        "decision_joint_grid": bool(d_grid[i]),
+    } for i, row_id in enumerate(ids)))
     Path(args.gate_results).write_text(
         json.dumps(results, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
