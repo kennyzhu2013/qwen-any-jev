@@ -16,9 +16,9 @@ from pathlib import Path
 
 import numpy as np
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from eval.metrics import wilson_ci  # noqa: E402
-from eval.probe import threshold_for_fpr  # noqa: E402
+from eval.heads import threshold_for_fpr  # noqa: E402
 
 
 def eval_decision(labels, is_fraud, cohorts, mask, decision):

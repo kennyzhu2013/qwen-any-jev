@@ -14,7 +14,6 @@ from __future__ import annotations
 
 import argparse
 import collections
-import itertools
 import json
 import sys
 from pathlib import Path
@@ -22,61 +21,45 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from eval.fileio import load_features, load_jsonl  # noqa: E402
+from eval.heads import fit_head, grid_search, parse_grid  # noqa: E402
 from eval.metrics import wilson_ci  # noqa: E402
-from eval.probe import fit_logistic, predict, standardize  # noqa: E402
 
 TARGET_FPR = 0.10
 
 
-def load_jsonl(path: Path) -> list[dict]:
-    return [json.loads(line) for line in path.open(encoding="utf-8") if line.strip()]
-
-
 def fit_binary(feats, layers, y, train_mask, dev_mask, args):
-    grid = []
-    best = None
-    for layer in layers:
-        x_all = feats[:, layers.index(layer), :]
-        z_train, z_dev, _, _ = standardize(x_all[train_mask], x_all[dev_mask])
-        y_train, y_dev = y[train_mask], y[dev_mask]
-        for cw, l2 in itertools.product(
-            [x.strip() for x in args.class_weight.split(",") if x.strip()],
-            [float(x) for x in args.l2.split(",") if x.strip()],
-        ):
-            model, _ = fit_logistic(z_train, y_train, k=2, l2=l2,
-                                    class_weight=cw, max_iter=args.max_iter,
-                                    seed=args.seed)
-            dev_probs = predict(model, z_dev)[:, 1]
-            pred = dev_probs >= 0.5
-            tp = int((pred & (y_dev == 1)).sum())
-            fn = int(((~pred) & (y_dev == 1)).sum())
-            fp = int((pred & (y_dev == 0)).sum())
-            tn = int(((~pred) & (y_dev == 0)).sum())
-            recall = tp / max(tp + fn, 1)
-            fpr = fp / max(fp + tn, 1)
-            acc = (tp + tn) / max(tp + tn + fp + fn, 1)
-            bal = (recall + (1.0 - fpr)) / 2.0
-            row = {"layer": layer, "l2": l2, "class_weight": cw,
-                   "dev_recall": recall, "dev_fpr": fpr,
-                   "dev_accuracy": acc, "dev_balanced_accuracy": bal}
-            grid.append(row)
-            key = (bal, recall, -fpr)
-            if best is None or key > best[0]:
-                best = (key, layer, l2, cw, row)
-            print(f"[router] layer={layer:>2} l2={l2:<6g} cw={cw:<8} "
-                  f"bal={bal:.4f} acc={acc:.4f} loan_recall={recall:.4f} "
-                  f"fp={fpr:.4f}", flush=True)
-    _, layer, l2, cw, row = best
-    x_all = feats[:, layers.index(layer), :]
-    z_train, z_all, mean, std = standardize(x_all[train_mask], x_all)
-    model, _ = fit_logistic(z_train, y[train_mask], k=2, l2=l2,
-                            class_weight=cw, max_iter=args.max_iter,
-                            seed=args.seed)
-    probs = predict(model, z_all)[:, 1]
+    def evaluate(dev_probs, y_dev):
+        pred = dev_probs[:, 1] >= 0.5
+        tp = int((pred & (y_dev == 1)).sum())
+        fn = int(((~pred) & (y_dev == 1)).sum())
+        fp = int((pred & (y_dev == 0)).sum())
+        tn = int(((~pred) & (y_dev == 0)).sum())
+        recall = tp / max(tp + fn, 1)
+        fpr = fp / max(fp + tn, 1)
+        acc = (tp + tn) / max(tp + tn + fp + fn, 1)
+        bal = (recall + (1.0 - fpr)) / 2.0
+        return {"dev_recall": recall, "dev_fpr": fpr,
+                "dev_accuracy": acc, "dev_balanced_accuracy": bal}
+
+    result = grid_search(
+        feats, layers, y, train_mask, dev_mask,
+        configs=parse_grid(args.l2, args.class_weight), evaluate=evaluate,
+        key=lambda r: (r["dev_balanced_accuracy"], r["dev_recall"], -r["dev_fpr"]),
+        max_iter=args.max_iter, seed=args.seed,
+        log=lambda r: (f"[router] layer={r['layer']:>2} l2={r['l2']:<6g} "
+                       f"cw={r['class_weight']:<8} "
+                       f"bal={r['dev_balanced_accuracy']:.4f} acc={r['dev_accuracy']:.4f} "
+                       f"loan_recall={r['dev_recall']:.4f} fp={r['dev_fpr']:.4f}"),
+    )
+    best = result.best
+    head, probs = fit_head(feats, layers, y, train_mask, layer=best["layer"], l2=best["l2"],
+                           class_weight=best["class_weight"], max_iter=args.max_iter,
+                           seed=args.seed)
     return {
-        "model": model, "probs": probs, "mean": mean, "std": std,
-        "layer": layer, "l2": l2, "class_weight": cw, "best": row,
-        "grid": grid,
+        "head": head, "probs": probs[:, 1],
+        "layer": best["layer"], "l2": best["l2"], "class_weight": best["class_weight"],
+        "best": best, "grid": result.grid,
     }
 
 
@@ -148,7 +131,7 @@ def main() -> int:
                          "cal rows flagged by Stage 1 (hard-example training)")
     args = ap.parse_args()
 
-    data = np.load(args.features, allow_pickle=True)
+    data = load_features(args.features)
     feats = data["feats"]
     ids = data["ids"].astype(str)
     splits = data["splits"].astype(str)

@@ -4,7 +4,7 @@ import numpy as np
 import pytest
 
 from eval.metrics import average_precision, ece, recall_at_fpr, roc_auc, wilson_ci
-from eval.probe import threshold_for_fpr
+from eval.heads import threshold_for_fpr
 
 
 def brute_recall_at_fpr(y, score, max_fpr):

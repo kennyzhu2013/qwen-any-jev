@@ -190,7 +190,7 @@ gate 结果（冻结后只评分一次，578 条：涉诈 514 / 正常 64）：
 
 - **现有 is_fraud probe 不满足**：在 FPR≤10% 阈值下，v2 全量 gate 的高风险 recall 0.747（4.2 0.978、4.1 高风险 0.29）；1115-1125 匹配批高风险 recall 0.611（4.2 0.900、4.1 高风险 0.25）。4.1 高风险是主要缺口。
 - **新任务**：`eval/task_highrisk.py`（prompt/rubric）、`eval_v2/goldens_highrisk.jsonl`（9,381 条，高风险 1,285 = 4.2 919 + 4.1 高 366；负类 8,096）、`runs/v2/features_highrisk.npz`（高风险 prompt 特征）。
-- **新头**：`eval/probe_highrisk.py`；cal 拟合、dev 选层/L2/类权重，阈值在 dev 非高风险上校准到 FPR≤10%，gate 只评一次；产出 `runs/v2/probe_highrisk/` 与 `runs/v2/gate_results_highrisk.json`。首版结果：dev recall 0.944 / FPR 9.98%；gate recall **0.888** / FPR **13.6%**（4.2 0.943、4.1 高风险 **0.766**）；若把 gate FPR 压到 10%，高风险 recall 0.816、4.1 高风险 0.605。外部 1115-1125（18 条高风险）：FPR10 阈值 0.3746 下 recall **0.611**（4.2 0.70、4.1 高 0.50）；shadow 3,334 条高风险（原按 agent silver 使用）的 flag rate 56.2%（引导加微 36.5%、ab贷 93.5%、年报 95.7%）。专用 4.1 头（`eval/probe_41high.py`）：gate 4.1 recall 0.814 / FPR 13.0%；与 4.2 头 OR 组合 gate recall 0.944 / FPR 18.4%，外部 1115 recall 0.889 / FPR 3.8%；gate 上 joint 阈值后验在 FPR≤10% 时最高 recall 0.861（4.1 高 0.689）。仍不达标。**未达到 recall≥0.9 且 FPR≤10%，不能上线**；瓶颈是 4.1 高风险正例（v2 仅 366）与分布迁移。下一步补 4.1 高正例、评估专用 4.1 高风险头/多分类头，必要时再评估 LoRA。
+- **新头**：`eval/probe_highrisk.py`；cal 拟合、dev 选层/L2/类权重，阈值在 dev 非高风险上校准到 FPR≤10%，gate 只评一次；产出 `runs/v2/probe_highrisk/` 与 `runs/v2/gate_results_highrisk.json`。首版结果：dev recall 0.944 / FPR 9.98%；gate recall **0.888** / FPR **13.6%**（4.2 0.943、4.1 高风险 **0.766**）；若把 gate FPR 压到 10%，高风险 recall 0.816、4.1 高风险 0.605。外部 1115-1125（18 条高风险）：FPR10 阈值 0.3746 下 recall **0.611**（4.2 0.70、4.1 高 0.50）；shadow 3,334 条高风险（原按 agent silver 使用）的 flag rate 56.2%（引导加微 36.5%、ab贷 93.5%、年报 95.7%）。专用 4.1 头（`eval/archive/probe_41high.py`）：gate 4.1 recall 0.814 / FPR 13.0%；与 4.2 头 OR 组合 gate recall 0.944 / FPR 18.4%，外部 1115 recall 0.889 / FPR 3.8%；gate 上 joint 阈值后验在 FPR≤10% 时最高 recall 0.861（4.1 高 0.689）。仍不达标。**未达到 recall≥0.9 且 FPR≤10%，不能上线**；瓶颈是 4.1 高风险正例（v2 仅 366）与分布迁移。下一步补 4.1 高正例、评估专用 4.1 高风险头/多分类头，必要时再评估 LoRA。
 - **评估口径**：高风险 recall（分 4.2 / 4.1 高风险）、非高风险 FPR≤10%、ECE、分层权重与 CI；外部用 1115-1125 匹配批和 1101-1116 高风险批验证。所有阈值从 `gate_results_highrisk.json` 读取。
 
 ### 2.8 高质量数据集并入人工金标（2026-12-01，已完成）
@@ -230,7 +230,7 @@ gate 结果（冻结后只评分一次，578 条：涉诈 514 / 正常 64）：
   - dev 组合非高风险 FPR≤10% 的 2D OR 网格（t41=0.0448、tmain=0.1387）：dev FPR 10.0%；gate **0.898**（4.2 0.884、4.1 高 0.937）FPR 5.9%；external **0.903**（4.2 0.913、4.1 高 0.875）FPR 9.0%。Wilson CI：gate 0.868–0.921；external 0.826–0.948；external 4.1 0.690–0.957。
   - `max(p41, pmain)` 联合阈值无增益（external 0.892），不采用。
 - **判读**：在 FPR10 约束下，4.1+主头 2D OR 把 external 从 0.892 提到 **0.903**、4.1 高从 0.792 提到 **0.875**，代价是 4.2 0.928→0.913；gate 0.898 仍差 0.2pp，external 点估计过 0.90 但 CI 下界 0.826，不能算统计证明。若业务能接受 external FPR 12.3%，无约束 OR 可达 0.957（4.2 0.971、4.1 高 0.917），但违反 FPR10。
-- **产物**：`eval/probe_41high_v2.py`、`eval/combine_41_main.py`、`eval/report_41high_v2.py`、`runs/v2/gate_results_41high_v2.json`、`runs/v2/combine_41_main.json`、`runs/v2/report_41high_v2.md`、`runs/v2/report_41_main.md`。
+- **产物**：`eval/probe_41high_v2.py`、`eval/archive/combine_41_main.py`、`eval/report_41high_v2.py`、`runs/v2/gate_results_41high_v2.json`、`runs/v2/combine_41_main.json`、`runs/v2/report_41high_v2.md`、`runs/v2/report_41_main.md`。
 
 ### 2.11 场景路由 + 二阶段分诊（2026-12-03，已完成）
 
@@ -272,7 +272,7 @@ gate 结果（冻结后只评分一次，578 条：涉诈 514 / 正常 64）：
 - **对照冻结 loan-router 0.10**：dev 972 复核 / TP 清除 21 / 最终 recall 0.922（基本持平）；gate 507 复核 / TP 清除 9 / 最终 recall 0.926（4.1高 0.937）。**clearability 头在 gate 确认上更差（TP 清除 18 vs 9，最终 recall 0.908 vs 0.926），不采用。**
 - **Dev 复核预算敏感性**：30% → 764 复核 / TP 清除 143 / recall 0.779；35% → 892 / 65 / 0.870；38.1% → 971 / 21 / 0.922；40% → 1,019 / 5 / 0.940。对复核量非常敏感，容量点必须由业务定。
 - **判读**：只改目标、用 gold 标签做 dev 干跑，**没有带来提升**；gate 确认反而变差。这与「需要影子清除流的人工安全难例」一致：当前 gold 标签无法提供清除流分布下的监督信号。**继续冻结 loan-router 0.10 影子配置；clearability 头不部署；下一轮等影子清除流标签后再训练安全难例。**
-- **产物**：`eval/triage_clearability.py`、`runs/v2/triage_clearability.json`、`runs/v2/triage_clearability_report.md`、`runs/v2/triage_clearability/`（head + predictions）。
+- **产物**：`eval/archive/triage_clearability.py`、`runs/v2/triage_clearability.json`、`runs/v2/triage_clearability_report.md`、`runs/v2/triage_clearability/`（head + predictions）。
 
 ### 2.14 影子评分与抽样管线（2026-12-07，已完成）
 

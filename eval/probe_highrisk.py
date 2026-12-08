@@ -13,7 +13,6 @@ Outputs ``runs/v2/gate_results_highrisk.json`` and a frozen head in
 from __future__ import annotations
 
 import argparse
-import itertools
 import json
 import sys
 from pathlib import Path
@@ -21,9 +20,11 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from eval.fileio import load_features  # noqa: E402
+from eval.fileio import load_features, write_jsonl  # noqa: E402
 from eval.metrics import summarize_binary  # noqa: E402
-from eval.probe import fit_logistic, predict, standardize, threshold_for_fpr  # noqa: E402
+from eval.heads import (  # noqa: E402
+    fit_head, grid_search, parse_grid, save_head, threshold_for_fpr,
+)
 
 TARGET_FPR = 0.10
 TARGET_RECALL = 0.90
@@ -71,76 +72,52 @@ def main() -> int:
           f"external={external_mask.sum()} high={int(y.sum())} layers={layers}",
           flush=True)
 
-    grid = []
-    best = None
-    for layer in layers:
-        x_all = feats[:, layers.index(layer), :]
-        z_train, z_dev, _, _ = standardize(x_all[train_mask], x_all[dev_mask])
-        y_train, y_dev = y[train_mask], y[dev_mask]
-        labels_dev = labels[dev_mask].tolist()
-        for cw, l2 in itertools.product(
-            [x.strip() for x in args.class_weight.split(",") if x.strip()],
-            [float(x) for x in args.l2.split(",") if x.strip()],
-        ):
-            model, _ = fit_logistic(z_train, y_train, k=2, l2=l2,
-                                    class_weight=cw, max_iter=args.max_iter,
-                                    seed=args.seed)
-            dev_probs = predict(model, z_dev)
-            normal_dev = dev_probs[y_dev == 0, 1]
-            th = threshold_for_fpr(normal_dev, TARGET_FPR)
-            answers = ["高风险" if p[1] >= th else "非高风险" for p in dev_probs]
-            m = summarize_binary(labels_dev, answers, dev_probs, options)
-            row = {
-                "layer": layer, "l2": l2, "class_weight": cw,
-                "threshold_fpr10": float(th),
-                "dev_high_recall": float(m["fraud_recall"]),
-                "dev_nonhigh_tnr": float(m["normal_recall_tnr"]),
-                "dev_nonhigh_fpr": 1.0 - float(m["normal_recall_tnr"]),
-                "dev_balanced_accuracy": float(m["balanced_accuracy"]),
-                "dev_ece": float(m["ece_10bin"]),
-            }
-            grid.append(row)
-            key = (row["dev_high_recall"], row["dev_balanced_accuracy"],
-                   -row["dev_ece"])
-            if best is None or key > best[0]:
-                best = (key, layer, l2, cw, row)
-            print(f"layer={layer:>2} l2={l2:<6g} cw={cw:<8} "
-                  f"recall={row['dev_high_recall']:.4f} "
-                  f"fpr={row['dev_nonhigh_fpr']:.4f} "
-                  f"bal={row['dev_balanced_accuracy']:.4f}", flush=True)
+    labels_dev = labels[dev_mask].tolist()
 
-    _, best_layer, best_l2, best_cw, best_row = best
+    def evaluate(dev_probs, y_dev):
+        th = threshold_for_fpr(dev_probs[y_dev == 0, 1], TARGET_FPR)
+        answers = ["高风险" if p[1] >= th else "非高风险" for p in dev_probs]
+        m = summarize_binary(labels_dev, answers, dev_probs, options)
+        return {
+            "threshold_fpr10": float(th),
+            "dev_high_recall": float(m["fraud_recall"]),
+            "dev_nonhigh_tnr": float(m["normal_recall_tnr"]),
+            "dev_nonhigh_fpr": 1.0 - float(m["normal_recall_tnr"]),
+            "dev_balanced_accuracy": float(m["balanced_accuracy"]),
+            "dev_ece": float(m["ece_10bin"]),
+        }
+
+    result = grid_search(
+        feats, layers, y, train_mask, dev_mask,
+        configs=parse_grid(args.l2, args.class_weight), evaluate=evaluate,
+        key=lambda r: (r["dev_high_recall"], r["dev_balanced_accuracy"], -r["dev_ece"]),
+        max_iter=args.max_iter, seed=args.seed,
+        log=lambda r: (f"layer={r['layer']:>2} l2={r['l2']:<6g} cw={r['class_weight']:<8} "
+                       f"recall={r['dev_high_recall']:.4f} "
+                       f"fpr={r['dev_nonhigh_fpr']:.4f} "
+                       f"bal={r['dev_balanced_accuracy']:.4f}"),
+    )
+    grid, best_row = result.grid, result.best
+    best_layer, best_l2, best_cw = best_row["layer"], best_row["l2"], best_row["class_weight"]
     print(f"\nselected layer={best_layer} l2={best_l2} cw={best_cw} "
           f"dev recall={best_row['dev_high_recall']:.4f} "
           f"dev FPR={best_row['dev_nonhigh_fpr']:.4f}", flush=True)
 
-    x_all = feats[:, layers.index(best_layer), :]
-    z_train, z_all, mean, std = standardize(x_all[train_mask], x_all)
-    model, _ = fit_logistic(z_train, y[train_mask], k=2, l2=best_l2,
-                            class_weight=best_cw, max_iter=args.max_iter,
-                            seed=args.seed)
-    probs_all = predict(model, z_all)
+    head, probs_all = fit_head(feats, layers, y, train_mask, layer=best_layer, l2=best_l2,
+                               class_weight=best_cw, max_iter=args.max_iter,
+                               seed=args.seed, options=options)
     threshold = threshold_for_fpr(probs_all[dev_mask][y[dev_mask] == 0, 1],
                                   TARGET_FPR)
     thresholds = {"argmax": 0.5, "fpr_10": float(threshold)}
 
     out_dir = Path(args.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
-    np.savez_compressed(
-        out_dir / "probe_head.npz",
-        weight=model.weight.detach().cpu().numpy(),
-        bias=model.bias.detach().cpu().numpy(),
-        mean=mean, std=std, layer=np.asarray(best_layer),
-        l2=np.asarray(best_l2), class_weight=np.asarray(best_cw),
-        options=np.asarray(options),
-    )
-    with (out_dir / "predictions.jsonl").open("w", encoding="utf-8") as fh:
-        for i, row_id in enumerate(ids):
-            fh.write(json.dumps({
-                "id": row_id, "split": splits[i], "label": labels[i],
-                "probs": [float(v) for v in probs_all[i]],
-                "answer": options[int(probs_all[i].argmax())],
-            }, ensure_ascii=False) + "\n")
+    save_head(out_dir / "probe_head.npz", head)
+    write_jsonl(out_dir / "predictions.jsonl", ({
+        "id": row_id, "split": splits[i], "label": labels[i],
+        "probs": [float(v) for v in probs_all[i]],
+        "answer": options[int(probs_all[i].argmax())],
+    } for i, row_id in enumerate(ids)))
 
     def subset_metrics(mask: np.ndarray, th: float) -> dict:
         answers = ["高风险" if p[1] >= th else "非高风险"
