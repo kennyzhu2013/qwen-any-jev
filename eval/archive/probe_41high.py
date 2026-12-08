@@ -21,10 +21,10 @@ from pathlib import Path
 
 import numpy as np
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from eval.fileio import load_features  # noqa: E402
 from eval.metrics import summarize_binary  # noqa: E402
-from eval.probe import fit_logistic, predict, standardize, threshold_for_fpr  # noqa: E402
+from eval.heads import fit_logistic, predict, standardize, threshold_for_fpr  # noqa: E402
 
 TARGET_FPR = 0.10
 TARGET_RECALL = 0.90
