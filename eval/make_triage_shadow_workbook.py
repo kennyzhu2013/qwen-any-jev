@@ -21,6 +21,7 @@ from pathlib import Path
 from openpyxl import Workbook
 from openpyxl.styles import Alignment, Font, PatternFill
 from openpyxl.utils import get_column_letter
+from openpyxl.worksheet.datavalidation import DataValidation
 
 BANDS = [(0.0, 0.02), (0.02, 0.05), (0.05, 0.08), (0.08, 0.10)]
 REVIEW_COLS = [
@@ -114,6 +115,12 @@ def add_sheet(wb: Workbook, title: str, rows: list[dict], weights=None):
         ws.column_dimensions[get_column_letter(i)].width = widths.get(h, 16)
     ws.freeze_panes = "A2"
     ws.auto_filter.ref = ws.dimensions
+    if rows:
+        for col, choices in (("复核_is_fraud", "1,0"), ("复核_risk_level", "合规,低,中,高")):
+            letter = get_column_letter(headers.index(col) + 1)
+            dv = DataValidation(type="list", formula1=f'"{choices}"', allow_blank=True)
+            dv.add(f"{letter}2:{letter}{len(rows) + 1}")
+            ws.add_data_validation(dv)
 
 
 def main() -> int:
@@ -216,8 +223,10 @@ def main() -> int:
         f"清除流抽检 {len(cleared_sample)}/{len(cleared)}；"
         f"未标记 FN 抽检 {len(unflagged_sample)}/{len(unflagged)}；"
         f"保留复核抽检 {len(kept_sample)}/{len(kept)}。",
-        "复核列：复核_is_fraud (1/0)、复核_risk_level (合规/低/中/高)、"
+        "复核列：复核_is_fraud (1/0) 与 复核_risk_level (合规/低/中/高) 必填；"
         "复核_scene、复核依据、复核人、复核日期。",
+        "高风险 = 复核_risk_level=高（4.2 涉诈一律为高；4.1 高风险 is_fraud=0）。"
+        "不要只看 复核_is_fraud，否则会漏掉 4.1 高风险。",
         "重点：清除流低分带是静默漏判高风险区；未标记流用于估 Stage 1 FN。",
     ]
     if args.dry_run:
@@ -241,8 +250,12 @@ def main() -> int:
         ("清除流抽检", f"{len(cleared_sample)}/{len(cleared)}"),
         ("未标记 FN 抽检", f"{len(unflagged_sample)}/{len(unflagged)}"),
         ("保留复核抽检", f"{len(kept_sample)}/{len(kept)}"),
-        ("复制口径", "清除 TP 率 = Σ(复核_is_fraud × sample_weight) / Σ(sample_weight)；"
-                    "未标记 FN 率同理。"),
+        ("高风险判定", "复核_risk_level=高；4.2 = 其中 复核_is_fraud=1，4.1高 = 其余"),
+        ("TP 清除率", "清除流中高风险（估计数）/ 全部高风险（清除+保留+未标记，估计数）"),
+        ("清除 precision", "清除流中高风险 / 清除总数"),
+        ("Stage 1 recall", "（清除流 + 保留复核）中高风险 / 全部高风险"),
+        ("结算", "填完后运行 eval/triage_shadow_monitor.py --workbook <本文件>；"
+                 "各流按抽样分层与 sample_weight 加权，不要手工汇总"),
     ]:
         ws2.append([k, v])
     ws2.column_dimensions["A"].width = 28
