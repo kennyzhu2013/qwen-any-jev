@@ -347,7 +347,7 @@ def render_report(r: dict) -> str:
         f"- 已复核：清除流 {r['reviewed']['cleared']} / 保留复核 {r['reviewed']['kept']} / "
         f"未标记 {r['reviewed']['unflagged']}；未填 {r['unreviewed'] or 0}",
         "- 高风险 = `复核_risk_level=高`；4.2 = 其中 `复核_is_fraud=1`，4.1高 = 其余。"
-        "区间为分层 Dirichlet（Jeffreys 先验）后验抽样 95% 区间；全量复核的分层固定。",
+        "区间为分层 Dirichlet 后验抽样 95% 区间（Jeffreys 先验按人口分摊到各层）；全量复核的分层固定。",
         "",
         "| 指标 | 全部高风险 | 4.2 | 4.1高 |",
         "|---|---|---|---|",
