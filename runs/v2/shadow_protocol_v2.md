@@ -90,11 +90,20 @@
   --goldens <target.jsonl> \
   --out-dir runs/v2/shadow/<batch> \
   --unflagged-n 300
+
+# 4) 人工填完 复核_is_fraud / 复核_risk_level 后结算（阈值按业务填）
+.venv312/bin/python eval/triage_shadow_monitor.py \
+  --workbook runs/v2/shadow/<batch>/shadow_workbook.xlsx \
+  --max-tp-clear-rate <x> --min-stage1-recall <y> --max-review-rate <z>
 ```
+
+- 0)–3) 一键：`.venv312/bin/python eval/run_shadow.py --source <CQ_export.csv> --name <batch>`（默认 `--pipeline triage`）。
+- 4) 输出 `monitor.json` 与 `monitor_report.md`：各流按抽样分层与 `sample_weight` 加权；区间为分层 Dirichlet 后验 95% 区间（Jeffreys 先验按人口分摊到各层，全量复核层固定），go/no-go 同时给点估计与区间保守端（≤ 看上界，≥ 看下界）。标注缺失、`is_fraud=1` 但非高风险、权重与人口不符时退出码 2；未填完可用 `--allow-incomplete` 看中间结果。
 
 - 冻结 router 头：`runs/v2/scene_router/probe_head.npz`；Stage 1 头：`runs/v2/probe_41high_v2/probe_head_41.npz`、`runs/v2/probe_highrisk_v2/probe_head.npz`。
 - Dry-run（external 11/15–11/25，仅验证管线）：`runs/v2/shadow_dryrun/`；2,088 条 / Stage 1 335 / 清除 52 / 保留 283 / 未标记 1,753；清除流全量 52，未标记抽 300（权重约 5.8–6.0），保留复核 283 全量。**不是影子结论，不能用于选阈值。**
-- 工作簿复核列空白；TP 清除率与 FN 需人工标注后按 `sample_weight` 加权。
+- 工作簿复核列空白；高风险 = `复核_risk_level=高`（4.2 = 其中 `复核_is_fraud=1`，4.1高 = 其余），不要只看 `复核_is_fraud`。
+- 结算脚本验证（用 external 金标回填 dry-run 工作簿，只验证脚本，不是影子结论）：清除流/保留复核为全量，TP 清除 2、复核 precision 30.7% 与真值一致；未标记流点估计 3 条高风险（真值 4），95% 区间 [3.1, 24.7]，Stage 1 recall 区间 [78.3%, 96.6%] 覆盖真值 95.7%。按原抽样器重抽 400 次：真值落在上界之上 0%（保守侧无漏报）；3% 合成患病率下双侧覆盖 95.8%。未标记抽 300 时区间下界离 90% recall 还远，若要据此判 go，需加大 `--unflagged-n`。
 
 ## Go / No-go
 

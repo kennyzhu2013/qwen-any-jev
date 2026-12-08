@@ -9,3 +9,7 @@ runs/external_cq/features_normal_1030.npz
 runs/v2/features_highrisk.npz
 runs/v2/features_highrisk_v2.npz
 runs/v2/features_highrisk_v2_shard*.npz
+
+# shadow-run feature caches
+runs/v2/shadow/*_features.npz
+runs/external_cq/features_shadow_*.npz
