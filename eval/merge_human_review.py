@@ -44,6 +44,7 @@ from pathlib import Path
 from openpyxl import load_workbook
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from fileio import load_csv_with_header  # noqa: E402
 from merge_review_batch import near_duplicate_groups  # noqa: E402
 
 MAIN = Path("assets/复核数据_v2.csv")
@@ -76,12 +77,6 @@ PROPOSED = (
     "proposed_risk_level", "proposed_scene_category",
     "proposed_subtype", "proposed_is_fraud",
 )
-
-
-def load_csv(path: Path) -> tuple[list[dict], list[str]]:
-    with path.open(encoding="utf-8-sig", newline="") as fh:
-        reader = csv.DictReader(fh)
-        return list(reader), list(reader.fieldnames or [])
 
 
 def load_xlsx(path: Path, sheet: str | None = None) -> list[dict]:
@@ -198,7 +193,7 @@ def main() -> int:
     ap.add_argument("--write", action="store_true")
     args = ap.parse_args()
 
-    rows, fields = load_csv(MAIN)
+    rows, fields = load_csv_with_header(MAIN)
     by_id = {r["data_id"]: r for r in rows}
     if len(by_id) != len(rows):
         raise SystemExit("duplicate data_id in main CSV")

@@ -23,7 +23,6 @@ from __future__ import annotations
 
 import argparse
 import collections
-import csv
 import hashlib
 import json
 import re
@@ -31,6 +30,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from eval.fileio import load_csv  # noqa: E402
 from eval.merge_review_batch import near_duplicate_groups  # noqa: E402
 
 MAIN = Path("assets/复核数据_v2.csv")
@@ -65,31 +65,30 @@ def window_of(date: str) -> str:
     return "cal"
 
 
-def load_csv(path: Path, source: str) -> list[dict]:
+def load_gold_csv(path: Path, source: str) -> list[dict]:
     rows = []
-    with path.open(encoding="utf-8-sig", newline="") as fh:
-        for r in csv.DictReader(fh):
-            data_id = (r.get("data_id") or "").strip()
-            if not data_id:
-                continue
-            risk = (r.get("risk_level") or "").strip()
-            category = (r.get("scene_category") or r.get("category") or "").strip()
-            subtype = (r.get("scene_subtype") or "").strip()
-            rows.append({
-                "id": data_id,
-                "state": r.get("content") or "",
-                "label": "高风险" if risk == "高风险" else "非高风险",
-                "risk_level": risk,
-                "is_fraud": int(r.get("is_fraud") or 0),
-                "is_violation": int(r.get("is_violation") or 0),
-                "category": category,
-                "scene_subtype": subtype,
-                "cohort": (r.get("cohort") or source).strip(),
-                "source": (r.get("source_file") or path.name).strip(),
-                "source_date": date_of({"source_date": r.get("source_date"), "data_id": data_id}),
-                "label_source": (r.get("label_source") or source).strip(),
-                "gold_status": (r.get("gold_status") or source).strip(),
-            })
+    for r in load_csv(path):
+        data_id = (r.get("data_id") or "").strip()
+        if not data_id:
+            continue
+        risk = (r.get("risk_level") or "").strip()
+        category = (r.get("scene_category") or r.get("category") or "").strip()
+        subtype = (r.get("scene_subtype") or "").strip()
+        rows.append({
+            "id": data_id,
+            "state": r.get("content") or "",
+            "label": "高风险" if risk == "高风险" else "非高风险",
+            "risk_level": risk,
+            "is_fraud": int(r.get("is_fraud") or 0),
+            "is_violation": int(r.get("is_violation") or 0),
+            "category": category,
+            "scene_subtype": subtype,
+            "cohort": (r.get("cohort") or source).strip(),
+            "source": (r.get("source_file") or path.name).strip(),
+            "source_date": date_of({"source_date": r.get("source_date"), "data_id": data_id}),
+            "label_source": (r.get("label_source") or source).strip(),
+            "gold_status": (r.get("gold_status") or source).strip(),
+        })
     return rows
 
 
@@ -235,7 +234,7 @@ def main() -> int:
     ap.add_argument("--write", action="store_true")
     args = ap.parse_args()
 
-    rows = load_csv(MAIN, "main") + load_csv(HQ, "hq_gold")
+    rows = load_gold_csv(MAIN, "main") + load_gold_csv(HQ, "hq_gold")
     unique, dedupe_stats = dedupe(rows)
     split_of, cluster_stats = assign_clusters(unique)
     kept = []

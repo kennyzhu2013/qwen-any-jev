@@ -25,23 +25,11 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from eval.fileio import load_jsonl  # noqa: E402
+from eval.fileio import load_csv, load_jsonl  # noqa: E402
 from eval.metrics import summarize_binary  # noqa: E402
 from eval.score_external import load_thresholds  # noqa: E402
 
 SRC_PREFIX = "chongqing20261103-1113"
-
-
-def load_csv(path: Path) -> list[dict]:
-    import csv
-
-    for encoding in ("utf-8-sig", "gb18030", "gbk"):
-        try:
-            with path.open(encoding=encoding, newline="") as fh:
-                return list(csv.DictReader(fh))
-        except UnicodeDecodeError:
-            continue
-    raise SystemExit(f"cannot decode {path}")
 
 
 def main() -> int:

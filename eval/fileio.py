@@ -1,6 +1,7 @@
 """Shared file helpers for the eval scripts."""
 from __future__ import annotations
 
+import csv
 import hashlib
 import json
 from pathlib import Path
@@ -11,6 +12,33 @@ import numpy as np
 def load_jsonl(path: Path | str) -> list[dict]:
     with Path(path).open(encoding="utf-8") as fh:
         return [json.loads(line) for line in fh if line.strip()]
+
+
+def load_by_id(path: Path | str, missing_ok: bool = False) -> dict[str, dict]:
+    """JSONL rows keyed by ``id``; later duplicates win."""
+    if missing_ok and not Path(path).exists():
+        return {}
+    return {r["id"]: r for r in load_jsonl(path)}
+
+
+CSV_ENCODINGS = ("utf-8-sig", "gb18030", "gbk")
+
+
+def load_csv_with_header(path: Path | str,
+                         encodings: tuple[str, ...] = CSV_ENCODINGS) -> tuple[list[dict], list[str]]:
+    """Read a CSV as dicts, trying each encoding in turn (Excel exports are often GBK)."""
+    for encoding in encodings:
+        try:
+            with Path(path).open(encoding=encoding, newline="") as fh:
+                reader = csv.DictReader(fh)
+                return list(reader), list(reader.fieldnames or [])
+        except UnicodeDecodeError:
+            continue
+    raise SystemExit(f"cannot decode {path} as any of {', '.join(encodings)}")
+
+
+def load_csv(path: Path | str, encodings: tuple[str, ...] = CSV_ENCODINGS) -> list[dict]:
+    return load_csv_with_header(path, encodings)[0]
 
 
 def write_jsonl(path: Path | str, rows) -> None:

@@ -28,7 +28,7 @@ from openpyxl.utils import get_column_letter
 from openpyxl.worksheet.datavalidation import DataValidation
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from eval.fileio import load_jsonl  # noqa: E402
+from eval.fileio import load_by_id, load_jsonl  # noqa: E402
 from eval.external_labels import parse_agent_result, suggested_v2  # noqa: E402
 from eval.score_external import load_thresholds  # noqa: E402
 
@@ -95,12 +95,6 @@ def safe(value) -> str:
     return text
 
 
-def load_predictions(path: Path) -> dict[str, dict]:
-    if not path.exists():
-        return {}
-    return {r["id"]: r for r in load_jsonl(path)}
-
-
 def priority(rec: dict) -> str:
     if rec["kind"] == "涉诈":
         if rec["scene"] == "贷款相关-ab贷":
@@ -122,7 +116,7 @@ def build_rows(args) -> list[dict]:
         (Path(args.forward), Path(args.forward_preds)),
     ]
     for gold_path, pred_path in sources:
-        preds = load_predictions(pred_path)
+        preds = load_by_id(pred_path, missing_ok=True)
         for g in load_jsonl(gold_path):
             parsed = parse_agent_result(g["agent_res"])
             sug = suggested_v2(parsed)
@@ -364,7 +358,7 @@ def main() -> int:
                 "通话内容": r["state"],
             })
     print(f"wrote {out} and {csv_path}")
-    print(f"queues: " + ", ".join(f"{k}={v}" for k, v in
+    print("queues: " + ", ".join(f"{k}={v}" for k, v in
                                   collections.Counter(r['queue'] for r in rows).items()))
     return 0
 

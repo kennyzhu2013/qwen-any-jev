@@ -19,7 +19,6 @@ Usage:
 from __future__ import annotations
 
 import argparse
-import csv
 import hashlib
 import re
 import subprocess
@@ -30,7 +29,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from eval.fileio import load_jsonl, write_jsonl  # noqa: E402
+from eval.fileio import load_csv, load_jsonl, write_jsonl  # noqa: E402
 
 
 def state_hash(text: str) -> str:
@@ -87,8 +86,7 @@ def validate_features(path: Path, rows: list[dict], required_layers: list[int]) 
 
 def csv_to_goldens(source: Path, name: str, pipeline: str) -> list[dict]:
     """Dedupe a CQ export by call id; agent fields are kept for reference only."""
-    with source.open(encoding="utf-8-sig", newline="") as fh:
-        rows = list(csv.DictReader(fh))
+    rows = load_csv(source)
     seen: set[str] = set()
     out = []
     for r in rows:
