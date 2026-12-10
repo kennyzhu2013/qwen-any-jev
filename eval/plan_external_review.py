@@ -24,18 +24,12 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from eval.fileio import load_jsonl  # noqa: E402
+from eval.fileio import load_by_id, load_jsonl  # noqa: E402
 from eval.external_labels import parse_agent_result, suggested_v2  # noqa: E402
 
 SEED = 20261120
 CONFIRMED_PREFIX = "chongqing20261103-1113"
 CONFIRMED_SCENE = "贷款相关-ab贷"
-
-
-def load_predictions(path: Path) -> dict[str, dict]:
-    if not path.exists():
-        return {}
-    return {r["id"]: r for r in load_jsonl(path)}
 
 
 def sample_size(n: int) -> int:
@@ -60,8 +54,8 @@ def main() -> int:
     out_dir = Path(args.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     sources = [
-        (Path(args.normal_conflict), load_predictions(Path(args.normal_preds))),
-        (Path(args.forward), load_predictions(Path(args.forward_preds))),
+        (Path(args.normal_conflict), load_by_id(Path(args.normal_preds), missing_ok=True)),
+        (Path(args.forward), load_by_id(Path(args.forward_preds), missing_ok=True)),
     ]
     candidates = []
     for gold_path, preds in sources:

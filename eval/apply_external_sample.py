@@ -25,18 +25,8 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from eval.fileio import load_csv  # noqa: E402
 from eval.metrics import wilson_ci  # noqa: E402
-
-
-def _read_csv_with_fallback(path: Path) -> list[dict]:
-    last_error: Exception | None = None
-    for encoding in ("utf-8-sig", "gb18030", "gbk"):
-        try:
-            with path.open(encoding=encoding, newline="") as fh:
-                return list(csv.DictReader(fh))
-        except UnicodeDecodeError as exc:
-            last_error = exc
-    raise last_error  # type: ignore[misc]
 
 
 def read_csv(path: Path) -> list[dict]:
@@ -66,7 +56,7 @@ def read_csv(path: Path) -> list[dict]:
                 rec["subtype"] = ""
             out.append(rec)
         return out
-    return _read_csv_with_fallback(path)
+    return load_csv(path)
 
 
 def verdict(row: dict) -> int | None:

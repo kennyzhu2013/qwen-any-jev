@@ -18,6 +18,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from eval.metrics import mcnemar_exact, paired_bootstrap_diff  # noqa: E402
+from eval.report_fmt import ci, table  # noqa: E402
+from eval.report_fmt import num as f  # noqa: E402
 from eval.task import OPTIONS  # noqa: E402
 
 ORDER = [
@@ -36,27 +38,6 @@ LABELS = {"raw": "raw", "raw-temp": "raw+温度", "raw-prior": "raw+固定prior"
 
 def load(path: str | Path) -> dict:
     return json.loads(Path(path).read_text(encoding="utf-8"))
-
-
-def f(x, d: int = 3) -> str:
-    if x is None:
-        return "—"
-    if isinstance(x, float):
-        return f"{x:.{d}f}"
-    return str(x)
-
-
-def ci(pair) -> str:
-    if not pair or len(pair) != 2:
-        return "—"
-    return f"[{pair[0]:.3f}, {pair[1]:.3f}]"
-
-
-def table(headers: list[str], rows: list[list[str]]) -> str:
-    out = ["| " + " | ".join(headers) + " |",
-           "|" + "|".join(["---"] * len(headers)) + "|"]
-    out += ["| " + " | ".join(r) + " |" for r in rows]
-    return "\n".join(out)
 
 
 def frontier_rows(fr: dict) -> list[list[str]]:

@@ -26,19 +26,10 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from fileio import load_by_id  # noqa: E402
 from metrics import average_precision, recall_at_fpr, roc_auc  # noqa: E402
 
 SPLITS = ("cal", "dev", "gate")
-
-
-def load_predictions(path: Path) -> dict[str, dict]:
-    out = {}
-    for line in path.open(encoding="utf-8"):
-        if not line.strip():
-            continue
-        rec = json.loads(line)
-        out[rec["id"]] = rec
-    return out
 
 
 def load_labels(path: Path) -> dict[str, dict]:
@@ -91,7 +82,7 @@ def main() -> int:
     ap.add_argument("--out", default="runs/labels_v2/probe_v2_diagnostic.json")
     args = ap.parse_args()
 
-    preds = load_predictions(Path(args.predictions))
+    preds = load_by_id(Path(args.predictions))
     labels = load_labels(Path(args.labels))
     missing = set(preds) - set(labels)
     if missing:

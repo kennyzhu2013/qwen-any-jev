@@ -4,13 +4,11 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 from pathlib import Path
 
-
-def fmt(value, digits=3):
-    if value is None:
-        return "—"
-    return f"{value:.{digits}f}"
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from eval.report_fmt import fixed as fmt  # noqa: E402
 
 
 def row(name: str, m: dict) -> str:

@@ -22,8 +22,10 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from eval.fileio import load_jsonl  # noqa: E402
+from eval.fileio import load_by_id, load_jsonl  # noqa: E402
 from eval.frontier import sweep  # noqa: E402
+from eval.report_fmt import ci, table  # noqa: E402
+from eval.report_fmt import num as f  # noqa: E402
 from eval.metrics import (  # noqa: E402
     mcnemar_exact, paired_bootstrap_diff, summarize_binary,
 )
@@ -35,31 +37,6 @@ CONFIG_LABELS = {
     "probe@fpr5": "probe@FPR5%",
     "probe@fpr10": "probe@FPR10%",
 }
-
-
-def load_predictions(path: Path) -> dict[str, dict]:
-    return {r["id"]: r for r in load_jsonl(path)}
-
-
-def f(x, d: int = 3) -> str:
-    if x is None:
-        return "—"
-    if isinstance(x, float):
-        return f"{x:.{d}f}"
-    return str(x)
-
-
-def ci(pair) -> str:
-    if not pair or len(pair) != 2:
-        return "—"
-    return f"[{pair[0]:.3f}, {pair[1]:.3f}]"
-
-
-def table(headers: list[str], rows: list[list[str]]) -> str:
-    out = ["| " + " | ".join(headers) + " |",
-           "|" + "|".join(["---"] * len(headers)) + "|"]
-    out += ["| " + " | ".join(r) + " |" for r in rows]
-    return "\n".join(out)
 
 
 def answers_at(probs: np.ndarray, threshold: float) -> list[str]:
@@ -154,7 +131,7 @@ def main() -> int:
 
     probe_dir = Path(args.probe_dir)
     grid = json.loads((probe_dir / "probe_grid.json").read_text(encoding="utf-8"))
-    preds = {"probe": load_predictions(probe_dir / "predictions.jsonl")}
+    preds = {"probe": load_by_id(probe_dir / "predictions.jsonl")}
     thresholds = {
         "probe": float(grid["selected"]["thresholds"]["argmax"]),
         "probe@fpr5": float(grid["selected"]["thresholds"]["fpr_5"]),
@@ -162,7 +139,7 @@ def main() -> int:
     }
     configs = ["probe", "probe@fpr5", "probe@fpr10"]
     if (probe_dir / "predictions_riskfirst.jsonl").exists() and grid.get("selected_riskfirst"):
-        preds["probe-riskfirst"] = load_predictions(
+        preds["probe-riskfirst"] = load_by_id(
             probe_dir / "predictions_riskfirst.jsonl")
         thresholds["probe-riskfirst"] = float(
             grid["selected_riskfirst"]["thresholds"]["argmax"])
@@ -209,7 +186,7 @@ def main() -> int:
     results["dev_frontier"] = dev_frontier
 
     # Frozen v1 probe re-scored on the v2 labels, same primary-gate rows.
-    v1 = load_predictions(Path(args.v1_predictions))
+    v1 = load_by_id(Path(args.v1_predictions))
     common = [i for i in primary_ids if i in v1]
     v1_probs = np.asarray([v1[i]["probs"] for i in common], dtype=float)
     v1_ans = answers_at(v1_probs, 0.5)

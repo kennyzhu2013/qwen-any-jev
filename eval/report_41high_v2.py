@@ -4,11 +4,11 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 from pathlib import Path
 
-
-def fmt(v, d=3):
-    return "—" if v is None else f"{v:.{d}f}"
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from eval.report_fmt import fixed as fmt  # noqa: E402
 
 
 def cell(ev: dict, split: str, key: str):
