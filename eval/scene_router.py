@@ -13,7 +13,6 @@ Outputs ``runs/v2/scene_router.json`` and ``runs/v2/scene_router_report.md``.
 from __future__ import annotations
 
 import argparse
-import collections
 import json
 import sys
 from pathlib import Path
@@ -85,9 +84,7 @@ def triage_metrics(labels, is_fraud, mask, keep, total_high, total_42, total_41)
     y = labels[mask] == "高风险"
     k = keep[mask]
     tp = int((k & y).sum())
-    fn = int(((~k) & y).sum())
     fp = int((k & (~y)).sum())
-    tn = int(((~k) & (~y)).sum())
     out = {
         "n": int(mask.sum()),
         "review": int(k.sum()),
@@ -140,7 +137,6 @@ def main() -> int:
     labels = np.asarray([rows[i]["label"] for i in ids])
     is_fraud = np.asarray([int(rows[i].get("is_fraud") or 0) for i in ids])
     categories = np.asarray([str(rows[i].get("category") or "") for i in ids])
-    cohorts = np.asarray([str(rows[i].get("cohort") or "") for i in ids])
 
     # Stage-1 OR and the two head scores.  Needed before router training when
     # ``--train-mode flagged`` uses the flagged set as hard examples.

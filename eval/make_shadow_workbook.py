@@ -135,10 +135,13 @@ def write_summary(ws, rows: list[dict], preds: dict[str, dict],
         ("日均标记量", f"{summary['flagged_per_day']:.0f}"),
         ("已标记复核", len(flagged)), ("未标记 FN 抽样", len(unflagged_sample)),
     ]
-    ws.append([]); ws.append(["指标", "值"])
+    ws.append([])
+    ws.append(["指标", "值"])
     header_row = ws.max_row
     for cell in ws[header_row]:
-        cell.fill = HEADER_FILL; cell.font = HEADER_FONT; cell.border = BORDER
+        cell.fill = HEADER_FILL
+        cell.font = HEADER_FONT
+        cell.border = BORDER
     for key, value in lines:
         ws.append([key, value])
         for cell in ws[ws.max_row]:
@@ -150,7 +153,9 @@ def write_summary(ws, rows: list[dict], preds: dict[str, dict],
     ws.append(["日期", "n", "agent涉诈", "标记数", "标记率", "precision", "recall"])
     hdr = ws.max_row
     for cell in ws[hdr]:
-        cell.fill = HEADER_FILL; cell.font = HEADER_FONT; cell.border = BORDER
+        cell.fill = HEADER_FILL
+        cell.font = HEADER_FONT
+        cell.border = BORDER
     by_date = collections.defaultdict(list)
     for r in rows:
         by_date[r.get("source_date", "")].append(r)
@@ -172,7 +177,9 @@ def write_summary(ws, rows: list[dict], preds: dict[str, dict],
     ws.append(["场景", "n", "agent涉诈", "标记数", "标记率", "precision", "recall"])
     hdr = ws.max_row
     for cell in ws[hdr]:
-        cell.fill = HEADER_FILL; cell.font = HEADER_FONT; cell.border = BORDER
+        cell.fill = HEADER_FILL
+        cell.font = HEADER_FONT
+        cell.border = BORDER
     by_scene = collections.defaultdict(list)
     for r in rows:
         by_scene[r.get("agent_scene", "")].append(r)

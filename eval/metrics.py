@@ -94,7 +94,6 @@ def average_precision(y: np.ndarray, score: np.ndarray) -> float:
     tp = np.cumsum(y)
     fp = np.cumsum(1 - y)
     precision = tp / np.maximum(tp + fp, 1)
-    recall = tp / y.sum()
     # AP = sum over positive items of precision at that rank (equivalent to
     # step-wise area under the precision-recall curve, no interpolation).
     return float(np.sum(precision[y == 1]) / y.sum())

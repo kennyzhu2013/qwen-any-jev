@@ -92,21 +92,28 @@ def evaluate_pairs(y, s, pairs) -> list[dict]:
     return [metrics(y, s, lo, hi) for lo, hi in pairs]
 
 
+def _coverage_key(x: dict) -> tuple:
+    return (x["auto_coverage"], x["normal_auto_pass"], -x["fraud_escape"])
+
+
+def _budget_key(x: dict) -> tuple:
+    return (-x["fraud_escape"], x["normal_auto_pass"], -x["normal_false_reject"], x["auto_coverage"])
+
+
 def select(m: dict, policy: str) -> dict | None:
     """Pick one dev point for a named policy."""
     if policy == "zero_escape":
         ok = [x for x in m if x["fraud_escape"] <= 0.005
               and x["normal_false_reject"] <= 0.10]
-        key = lambda x: (x["auto_coverage"], x["normal_auto_pass"], -x["fraud_escape"])
+        key = _coverage_key
     elif policy == "balanced":
         ok = [x for x in m if x["fraud_escape"] <= 0.02
               and x["normal_false_reject"] <= 0.10]
-        key = lambda x: (x["auto_coverage"], x["normal_auto_pass"], -x["fraud_escape"])
+        key = _coverage_key
     elif policy.startswith("budget"):
         budget = float(policy[len("budget"):]) / 100.0
         ok = [x for x in m if x["review_rate"] <= budget]
-        key = lambda x: (-x["fraud_escape"], x["normal_auto_pass"],
-                         -x["normal_false_reject"], x["auto_coverage"])
+        key = _budget_key
     else:
         raise ValueError(policy)
     if not ok:

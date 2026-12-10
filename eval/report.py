@@ -15,7 +15,6 @@ import sys
 from collections import Counter, defaultdict
 from pathlib import Path
 
-import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from eval.metrics import mcnemar_exact, paired_bootstrap_diff  # noqa: E402
@@ -248,7 +247,6 @@ def main() -> int:
     )
     baseline = (baseline_name, get_config(gate, baseline_name)["metrics"])
     vs = paired(gate, "probe", baseline[0])
-    delta = vs["accuracy"] if vs else None   # placeholder; use metric specific below
     probe_vs_base_bal = None
     if vs:
         probe_vs_base_bal = vs["macro_tpr"]["point"]

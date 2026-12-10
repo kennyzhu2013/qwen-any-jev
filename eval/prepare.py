@@ -133,7 +133,7 @@ def render_readme(stats: dict, split_counts: dict, source_sha: str) -> str:
         "# M0.5 评估集（冻结）",
         "",
         f"- 源文件：`{stats['source']}`（sha256 `{source_sha[:16]}…`）",
-        f"- 生成脚本：`eval/prepare.py`（salt `risk-jev-m0.5-v1`）",
+        "- 生成脚本：`eval/prepare.py`（salt `risk-jev-m0.5-v1`）",
         f"- 样本：{stats['n_rows']} 条，全部来自 2026-07-29 单日人工复核数据",
         f"- 拆分：cal {split_counts['cal']} / dev {split_counts['dev']} / gate {split_counts['gate']}",
         "",

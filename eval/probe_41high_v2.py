@@ -155,8 +155,6 @@ def main() -> int:
     mask41 = is_fraud == 0
     train41 = (splits == "cal") & mask41
     dev41 = (splits == "dev") & mask41
-    gate41_mask = (splits == "gate") & mask41
-    ext41_mask = (splits == args.external_split) & mask41
     head41 = select_head(feats, layers, y, train41, dev41, args, "4.1", options)
 
     # 4.2 head: all rows; positive = is_fraud.
@@ -223,7 +221,7 @@ def main() -> int:
                           "threshold_41_fpr10": t41,
                           "dev_metrics": head41["best"]},
             "grid": head41["grid"],
-            "eval": evaluate(d41 := (p41 >= t41)),
+            "eval": evaluate(p41 >= t41),
         },
         "head42": {
             "selection": {"layer": head42["layer"], "l2": head42["l2"],
@@ -231,7 +229,7 @@ def main() -> int:
                           "threshold_42_fpr10": t42,
                           "dev_metrics": head42["best"]},
             "grid": head42["grid"],
-            "eval": evaluate(d42 := (p42 >= t42)),
+            "eval": evaluate(p42 >= t42),
         },
         "or_unconstrained": {
             "thresholds": {"t41": t41, "t42": t42},

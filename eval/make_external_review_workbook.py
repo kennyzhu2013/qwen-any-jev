@@ -364,7 +364,7 @@ def main() -> int:
                 "通话内容": r["state"],
             })
     print(f"wrote {out} and {csv_path}")
-    print(f"queues: " + ", ".join(f"{k}={v}" for k, v in
+    print("queues: " + ", ".join(f"{k}={v}" for k, v in
                                   collections.Counter(r['queue'] for r in rows).items()))
     return 0
 

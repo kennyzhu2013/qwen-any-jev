@@ -597,7 +597,6 @@ def main() -> int:
                     isf, cat, risk = v.is_fraud, v.category, v.risk
                     why = "；".join(v.reasons[:3]) or "未命中违规/涉诈特征，按正常合规"
                     src = "rule_engine" if status == "agree" else f"rule_engine[{status}待人工]"
-                label = "涉诈" if isf else "非涉诈"
                 w.writerow([row["data_id"], isf, cat, risk, f"{cat}：{why}", src,
                             row["label_v2"], row["risk_level"]])
         print(f" wrote final_conclusions.csv (adjudicated {n_adj}/{len(rows)})")

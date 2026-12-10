@@ -325,7 +325,7 @@ def main() -> int:
     L: list[str] = []
     L.append("# v2（4.2 涉诈）· 线性 probe 复评")
     L.append("")
-    L.append(f"- 模型：`Qwen/Qwen3.5-4B`，4 层隐藏状态（8/16/24/32），最后一 token。")
+    L.append("- 模型：`Qwen/Qwen3.5-4B`，4 层隐藏状态（8/16/24/32），最后一 token。")
     L.append(f"- 数据：`eval_v2/goldens.jsonl`（{len(ids)} 条）；"
              f"cal/dev/gate = {sum(splits[i] == 'cal' for i in ids)}/"
              f"{sum(splits[i] == 'dev' for i in ids)}/{len(gate_ids)}。")
@@ -511,9 +511,9 @@ def main() -> int:
     if "probe" in results["gate_full"]:
         m = results["gate_full"]["probe"]
         L.append(f"- 错误数：{len(m['errors'])} / {m['n']}。")
-        L.append(f"- 假阳性（非涉诈→涉诈）按场景：" +
+        L.append("- 假阳性（非涉诈→涉诈）按场景：" +
                  ("、".join(f"{k} {v}" for k, v in list(m["fp_by_scene"].items())[:10]) or "无"))
-        L.append(f"- 假阴性（涉诈→非涉诈）按场景：" +
+        L.append("- 假阴性（涉诈→非涉诈）按场景：" +
                  ("、".join(f"{k} {v}" for k, v in list(m["fn_by_scene"].items())[:10]) or "无"))
         L.append("")
         L.append(table(
