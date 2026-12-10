@@ -70,12 +70,24 @@
 
 ## 评分与抽样管线
 
+一键 triage 管线（推荐）：
+
+```bash
+.venv312/bin/python eval/run_shadow.py \
+  --source <target.csv> --name <batch> \
+  --device cuda --unflagged-n 1000
+```
+
+`run_shadow.py` 的 triage 默认只提 **layer 24/32**（冻结头只用这两层）；`--reuse-features` 会校验 feature ids 与当前 goldens 完全一致、且包含所需层；批次会与 `eval_v2/goldens_highrisk_v2.jsonl` 做 ID/正文重叠检查，命中即拒绝，只有显式 `--allow-overlap`（dry-run）才放行。
+
+手动步骤：
+
 ```bash
 # 0) 冻结 router 头（已生成；如需重跑）
 .venv312/bin/python eval/fit_loan_router.py
 
 # 1) 目标批次先转 goldens（id/state/source_date/cohort/category）并提特征
-.venv312/bin/python eval/features.py --task highrisk \
+.venv312/bin/python eval/features.py --task highrisk --layers 24,32 \
   --goldens <target.jsonl> --out runs/v2/shadow/<batch>_features.npz
 
 # 2) 冻结规则打分（Stage 1 + loan-router + 主头保护）
@@ -89,7 +101,7 @@
   --predictions runs/v2/shadow/<batch>_predictions.jsonl \
   --goldens <target.jsonl> \
   --out-dir runs/v2/shadow/<batch> \
-  --unflagged-n 300
+  --unflagged-n 1000
 
 # 4) 人工填完 复核_is_fraud / 复核_risk_level 后结算（阈值按业务填）
 .venv312/bin/python eval/triage_shadow_monitor.py \
@@ -103,7 +115,7 @@
 - 冻结 router 头：`runs/v2/scene_router/probe_head.npz`；Stage 1 头：`runs/v2/probe_41high_v2/probe_head_41.npz`、`runs/v2/probe_highrisk_v2/probe_head.npz`。
 - Dry-run（external 11/15–11/25，仅验证管线）：`runs/v2/shadow_dryrun/`；2,088 条 / Stage 1 335 / 清除 52 / 保留 283 / 未标记 1,753；清除流全量 52，未标记抽 300（权重约 5.8–6.0），保留复核 283 全量。**不是影子结论，不能用于选阈值。**
 - 工作簿复核列空白；高风险 = `复核_risk_level=高`（4.2 = 其中 `复核_is_fraud=1`，4.1高 = 其余），不要只看 `复核_is_fraud`。
-- 结算脚本验证（用 external 金标回填 dry-run 工作簿，只验证脚本，不是影子结论）：清除流/保留复核为全量，TP 清除 2、复核 precision 30.7% 与真值一致；未标记流点估计 3 条高风险（真值 4），95% 区间 [3.1, 24.7]，Stage 1 recall 区间 [78.3%, 96.6%] 覆盖真值 95.7%。按原抽样器重抽 400 次：真值落在上界之上 0%（保守侧无漏报）；3% 合成患病率下双侧覆盖 95.8%。未标记抽 300 时区间下界离 90% recall 还远，若要据此判 go，需加大 `--unflagged-n`。
+- 结算脚本验证（用 external 金标回填 dry-run 工作簿，只验证脚本，不是影子结论）：清除流/保留复核为全量，TP 清除 2、复核 precision 30.7% 与真值一致；未标记流点估计 3 条高风险（真值 4），95% 区间 [3.1, 24.7]，Stage 1 recall 区间 [78.3%, 96.6%] 覆盖真值 95.7%。按原抽样器重抽 400 次：真值落在上界之上 0%（保守侧无漏报）；3% 合成患病率下双侧覆盖 95.8%。未标记抽 300 时区间下界离 90% recall 还远，若要据此判 go，需加大 `--unflagged-n`；`run_shadow.py` 现默认 **1000**。
 
 ## Go / No-go
 

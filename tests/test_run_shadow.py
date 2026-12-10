@@ -37,6 +37,43 @@ def test_legacy_goldens_keep_agent_label(batch_csv):
     assert [r["label"] for r in rows] == ["agent_涉诈", "agent_非涉诈"]
 
 
+def test_source_date_column_preferred(tmp_path):
+    path = tmp_path / "batch.csv"
+    with path.open("w", encoding="utf-8-sig", newline="") as fh:
+        w = csv.DictWriter(fh, fieldnames=["data_id", "content", "source_date"])
+        w.writeheader()
+        w.writerow({"data_id": "not-a-date", "content": "x", "source_date": "2026-12-01"})
+    rows = run_shadow.csv_to_goldens(path, "b", "triage")
+    assert rows[0]["source_date"] == "2026-12-01"
+
+
+def test_overlap_check_rejects_frozen_reference(tmp_path):
+    ref = tmp_path / "ref.jsonl"
+    ref.write_text(json.dumps({"id": "x", "state": "hello"}) + "\n", encoding="utf-8")
+    rows = [{"id": "x", "state": "hello"}]
+    with pytest.raises(SystemExit):
+        run_shadow.check_reference_overlap(rows, reference=ref)
+    run_shadow.check_reference_overlap(rows, allow=True, reference=ref)
+
+
+def test_validate_features_checks_ids_and_layers(tmp_path):
+    import numpy as np
+
+    path = tmp_path / "f.npz"
+    np.savez_compressed(
+        path,
+        feats=np.zeros((2, 2, 3), dtype=np.float16),
+        ids=np.asarray(["a", "b"]),
+        layers=np.asarray([24, 32]),
+    )
+    rows = [{"id": "a"}, {"id": "b"}]
+    run_shadow.validate_features(path, rows, [24, 32])
+    with pytest.raises(SystemExit):
+        run_shadow.validate_features(path, [{"id": "b"}, {"id": "a"}], [24, 32])
+    with pytest.raises(SystemExit):
+        run_shadow.validate_features(path, rows, [8])
+
+
 @pytest.mark.parametrize("pipeline,steps", [
     ("triage", ["features.py", "score_triage.py", "make_triage_shadow_workbook.py"]),
     ("legacy", ["features.py", "score_external.py", "make_shadow_workbook.py"]),

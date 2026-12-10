@@ -64,6 +64,12 @@ def main() -> int:
     keep = stage1 & ~clear
     # Main-head protection; must be implied by the 0.10 clear threshold.
     protection_violation = clear & (pmain >= TMAIN)
+    if protection_violation.any():
+        bad = [ids[i] for i in np.flatnonzero(protection_violation)[:5]]
+        raise SystemExit(
+            f"main-head protection violated for {int(protection_violation.sum())} rows "
+            f"(examples {bad}); TCLEAR/TMAIN are inconsistent"
+        )
 
     rows = []
     for i, row_id in enumerate(ids):

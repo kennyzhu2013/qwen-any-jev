@@ -104,7 +104,7 @@
 - `eval/eval_external_forward.py`：只用已决定标签，在 11-04..11-13 时间外推集上计算冻结 probe 的 recall/TNR 与 Wilson CI，输出 `forward_eval.json`；未决 agent 涉诈行排除。
 - `eval/make_shadow_workbook.py`：把 2026-11-01..11-16 高风险影子数据的冻结打分渲染成复核工作簿（已标记全量 + 未标记随机 200 条 FN 审计），并输出 `shadow_summary.json`。
 - `eval/shadow_monitor.py`：读取填好的旧版（4.2 单头）影子复核工作簿，按已标记复核和未标记抽样外推，输出 precision、estimated recall 与 `monitor.json`。二阶段分诊工作簿用 `triage_shadow_monitor.py`。
-- `eval/run_shadow.py`：影子运行一键管线。默认 `--pipeline triage`：CSV → goldens（`label=未标注`）→ highrisk 特征 → `score_triage` → 分诊抽样工作簿，产物在 `runs/v2/shadow/<name>/`；`--pipeline legacy` 保留 v2 特征 → `score_external` → `review.xlsx` 旧流程。`--reuse-features` 跳过已有特征。
+- `eval/run_shadow.py`：影子运行一键管线。默认 `--pipeline triage`：CSV → goldens（`label=未标注`）→ highrisk 特征（默认只提 **layer 24/32**）→ `score_triage` → 分诊抽样工作簿，产物在 `runs/v2/shadow/<name>/`；`--pipeline legacy` 保留 v2 特征 → `score_external` → `review.xlsx` 旧流程。`--reuse-features` 会校验 feature ids 与 goldens 一致、且包含所需层；批次默认与 `eval_v2/goldens_highrisk_v2.jsonl` 做 ID/正文重叠检查并拒绝重叠，`--allow-overlap` 仅供 dry-run；`--unflagged-n` 默认 1000。
 - `eval/eval_labeled_batch.py`：对带标签的外部批次（如 1115-1125 匹配集）按冻结阈值计算 recall/TNR/CI 与 FN，输出 `eval.json`。
 - `eval/task_highrisk.py`：高风险任务（`risk_level=高风险`，含 4.1 高风险）的 prompt/rubric。
 - `eval/probe_highrisk.py`：高风险线性头；dev 非高风险 FPR≤10% 校准阈值、gate 只评一次，输出 `runs/v2/probe_highrisk/` 与 `runs/v2/gate_results_highrisk.json`。

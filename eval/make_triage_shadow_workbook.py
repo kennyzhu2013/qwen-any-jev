@@ -16,6 +16,7 @@ import collections
 import csv
 import json
 import random
+import sys
 from pathlib import Path
 
 from openpyxl import Workbook
@@ -23,15 +24,14 @@ from openpyxl.styles import Alignment, Font, PatternFill
 from openpyxl.utils import get_column_letter
 from openpyxl.worksheet.datavalidation import DataValidation
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from eval.fileio import load_jsonl  # noqa: E402
+
 BANDS = [(0.0, 0.02), (0.02, 0.05), (0.05, 0.08), (0.08, 0.10)]
 REVIEW_COLS = [
     "复核_is_fraud", "复核_risk_level", "复核_scene", "复核_subtype",
     "复核依据", "复核人", "复核日期",
 ]
-
-
-def load_jsonl(path: Path) -> list[dict]:
-    return [json.loads(line) for line in path.open(encoding="utf-8") if line.strip()]
 
 
 def band_of(score: float) -> str:
